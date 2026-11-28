@@ -17,13 +17,19 @@ from pathlib import Path
 
 from confluent_kafka import KafkaException, Producer
 
+if __package__:
+    from .kafka_transport import producer_transport
+else:  # compatibility with the existing file-loaded local test harness
+    from kafka_transport import producer_transport
+
 
 class KafkaGateway:
     def __init__(self, *, secret: str, broker: str, topic: str, database: Path,
                  max_requests: int = 200, behavioral_topic: str | None = None,
                  tls_context: ssl.SSLContext | None = None,
-                 secrets: dict[str, str] | None = None):
-        if not secret or not broker.startswith("127.0.0.1:") or not topic.startswith("g1b4-"):
+                 secrets: dict[str, str] | None = None,
+                 kafka_transport: dict | None = None):
+        if not secret:
             raise ValueError("unsafe gateway configuration")
         if secrets is not None and (not secrets or any(not key or not value for key, value in secrets.items())):
             raise ValueError("unsafe authentication configuration")
@@ -31,6 +37,8 @@ class KafkaGateway:
             raise ValueError("unsafe request cap")
         if behavioral_topic not in (None, "cogniflow.behavioral-activity.v1"):
             raise ValueError("unsupported behavioral topic")
+        transport = producer_transport(broker=broker, topics=tuple(t for t in (topic, behavioral_topic) if t),
+                                       **(kafka_transport or {"mode": "LOCAL_PLAINTEXT"}))
         self.secrets = {key: value.encode() for key, value in (secrets or {"synthetic": secret}).items()}
         self.topic = topic
         self.behavioral_topic = behavioral_topic
@@ -52,6 +60,7 @@ class KafkaGateway:
             "queue.buffering.max.messages": 100,
             "log_level": 0,
             "error_cb": lambda _error: None,
+            **transport,
         })
         with closing(self._db()) as db:
             db.executescript("""

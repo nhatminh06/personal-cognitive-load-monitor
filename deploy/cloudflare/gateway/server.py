@@ -24,11 +24,23 @@ def main():
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = ssl.TLSVersion.TLSv1_2
     context.load_cert_chain(cert, key)
+    mode = os.environ["GATEWAY_KAFKA_MODE"]
+    kafka_transport = {
+        "mode": mode,
+        "allow_remote": os.environ.get("GATEWAY_ALLOW_REMOTE_BROKER") == "true",
+        "approved_topics": tuple(t for t in os.environ.get("GATEWAY_KAFKA_APPROVED_TOPICS", "").split(",") if t),
+        "ca_file": os.environ.get("GATEWAY_KAFKA_CA_FILE"),
+        "cert_file": os.environ.get("GATEWAY_KAFKA_CLIENT_CERT_FILE"),
+        "key_file": os.environ.get("GATEWAY_KAFKA_CLIENT_KEY_FILE"),
+        "username_file": os.environ.get("GATEWAY_KAFKA_USERNAME_FILE"),
+        "password_file": os.environ.get("GATEWAY_KAFKA_PASSWORD_FILE"),
+        "mechanism": os.environ.get("GATEWAY_KAFKA_SASL_MECHANISM"),
+    }
     gateway = KafkaGateway(secret=next(iter(secrets.values())), secrets=secrets,
                            broker=os.environ["GATEWAY_KAFKA_BROKER"],
                            topic=os.environ["GATEWAY_KAFKA_TOPIC"],
                            database=Path(os.environ["GATEWAY_DATABASE_FILE"]),
-                           tls_context=context).start()
+                           tls_context=context, kafka_transport=kafka_transport).start()
     done = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: done.set())
     signal.signal(signal.SIGINT, lambda *_: done.set())
