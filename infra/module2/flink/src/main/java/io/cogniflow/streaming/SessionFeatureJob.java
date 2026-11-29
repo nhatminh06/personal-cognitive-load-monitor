@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Set;
 import java.util.HexFormat;
 import java.util.UUID;
@@ -57,7 +58,8 @@ public final class SessionFeatureJob {
       String source) {}
 
   public static void main(String[] args) throws Exception {
-    String brokers = env("KAFKA_BOOTSTRAP_SERVERS", "kafka:9092");
+    String brokers = StreamingSecurity.required(System.getenv(), "KAFKA_BOOTSTRAP_SERVERS");
+    Properties kafkaSecurity = StreamingSecurity.kafkaProperties(System.getenv());
     long windowSeconds = positiveEnv("FLINK_WINDOW_SECONDS", 300);
     long slideSeconds = positiveEnv("FLINK_SLIDE_SECONDS", 60);
     long outOfOrderSeconds = positiveEnv("FLINK_OUT_OF_ORDER_SECONDS", 120);
@@ -70,6 +72,7 @@ public final class SessionFeatureJob {
         restartAttempts(env("FLINK_LOCAL_RECOVERY_ATTEMPTS", "3")), 2_000));
     env.setParallelism(1);
     KafkaSource<String> source = KafkaSource.<String>builder().setBootstrapServers(brokers)
+        .setProperties(kafkaSecurity)
         .setTopics("cogniflow.session-events.v1").setGroupId("cogniflow-flink-features-v2")
         .setStartingOffsets(OffsetsInitializer.earliest())
         .setValueOnlyDeserializer(new SimpleStringSchema()).build();
@@ -77,6 +80,7 @@ public final class SessionFeatureJob {
             source, WatermarkStrategy.noWatermarks(), "session-events")
         .process(new ValidateEvents());
     KafkaSource<String> behavioralSource = KafkaSource.<String>builder().setBootstrapServers(brokers)
+        .setProperties(kafkaSecurity)
         .setTopics("cogniflow.behavioral-activity.v1")
         .setGroupId("cogniflow-flink-behavioral-v1")
         .setStartingOffsets(OffsetsInitializer.earliest())
@@ -99,16 +103,16 @@ public final class SessionFeatureJob {
         .allowedLateness(Time.seconds(allowedLateSeconds))
         .aggregate(new FeatureAggregate(), new WindowFeatures("tumbling"));
     rolling.addSink(new RedisFeatureSink()).name("redis-rolling-features");
-    rolling.union(tumbling).sinkTo(stringSink(brokers, "cogniflow.features.v1"))
+    rolling.union(tumbling).sinkTo(stringSink(brokers, "cogniflow.features.v1", kafkaSecurity))
         .name("window-feature-updates");
     rolling.getSideOutput(LATE_EVENTS).map(SessionFeatureJob::lateEventJson)
-        .sinkTo(stringSink(brokers, "cogniflow.dead-letter.v1"))
+        .sinkTo(stringSink(brokers, "cogniflow.dead-letter.v1", kafkaSecurity))
         .name("late-event-quarantine");
     validated.getSideOutput(INVALID_EVENTS)
-        .sinkTo(stringSink(brokers, "cogniflow.dead-letter.v1"))
+        .sinkTo(stringSink(brokers, "cogniflow.dead-letter.v1", kafkaSecurity))
         .name("invalid-event-quarantine");
     behavioralValidated.getSideOutput(INVALID_EVENTS)
-        .sinkTo(stringSink(brokers, "cogniflow.dead-letter.v1"))
+        .sinkTo(stringSink(brokers, "cogniflow.dead-letter.v1", kafkaSecurity))
         .name("invalid-behavioral-quarantine");
     SingleOutputStreamOperator<String> behavioral = behavioralValidated
         .assignTimestampsAndWatermarks(
@@ -118,16 +122,17 @@ public final class SessionFeatureJob {
                 .withTimestampAssigner((event, ignored) -> event.windowEnd().toEpochMilli()))
         .keyBy(BehavioralEvent::sessionId).process(new BehavioralFeatures());
     behavioral.addSink(new BehavioralRedisSink()).name("redis-behavioral-features");
-    behavioral.sinkTo(stringSink(brokers, "cogniflow.behavioral-features.v1"))
+    behavioral.sinkTo(stringSink(brokers, "cogniflow.behavioral-features.v1", kafkaSecurity))
         .name("behavioral-feature-updates");
     behavioral.getSideOutput(LATE_BEHAVIORAL).map(SessionFeatureJob::lateBehavioralJson)
-        .sinkTo(stringSink(brokers, "cogniflow.dead-letter.v1"))
+        .sinkTo(stringSink(brokers, "cogniflow.dead-letter.v1", kafkaSecurity))
         .name("late-behavioral-quarantine");
     env.execute("cogniflow-session-features-v2");
   }
 
-  static KafkaSink<String> stringSink(String brokers, String topic) {
+  static KafkaSink<String> stringSink(String brokers, String topic, Properties security) {
     return KafkaSink.<String>builder().setBootstrapServers(brokers)
+        .setKafkaProducerConfig(security)
         .setRecordSerializer(KafkaRecordSerializationSchema.builder().setTopic(topic)
             .setValueSerializationSchema(new SimpleStringSchema()).build())
         .setDeliveryGuarantee(DeliveryGuarantee.AT_LEAST_ONCE).build();
@@ -366,9 +371,8 @@ public final class SessionFeatureJob {
         + "redis.call('SETEX',KEYS[1],ARGV[2],ARGV[1]); return 1";
     private transient Jedis jedis;
     private transient Counter staleWrites;
-    @Override public void open(Configuration ignored) {
-      jedis = new Jedis(env("REDIS_HOST", "redis"), 6379);
-      jedis.auth(env("REDIS_PASSWORD", "local-development-only"));
+    @Override public void open(Configuration ignored) throws Exception {
+      jedis = StreamingSecurity.redisClient(System.getenv());
       staleWrites = getRuntimeContext().getMetricGroup().counter("redis_stale_writes_total");
     }
     @Override public void invoke(String value, Context ignored) throws Exception {
@@ -386,9 +390,8 @@ public final class SessionFeatureJob {
         + "redis.call('SETEX',KEYS[1],ARGV[2],ARGV[1]); return 1";
     private transient Jedis jedis;
     private transient Counter staleWrites;
-    @Override public void open(Configuration ignored) {
-      jedis = new Jedis(env("REDIS_HOST", "redis"), 6379);
-      jedis.auth(env("REDIS_PASSWORD", "local-development-only"));
+    @Override public void open(Configuration ignored) throws Exception {
+      jedis = StreamingSecurity.redisClient(System.getenv());
       staleWrites = getRuntimeContext().getMetricGroup()
           .counter("redis_stale_behavioral_writes_total");
     }
