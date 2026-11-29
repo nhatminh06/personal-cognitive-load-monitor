@@ -25,6 +25,7 @@ def main():
     context.minimum_version = ssl.TLSVersion.TLSv1_2
     context.load_cert_chain(cert, key)
     mode = os.environ["GATEWAY_KAFKA_MODE"]
+    behavioral_topic = os.environ.get("GATEWAY_BEHAVIORAL_TOPIC") or None
     kafka_transport = {
         "mode": mode,
         "allow_remote": os.environ.get("GATEWAY_ALLOW_REMOTE_BROKER") == "true",
@@ -39,6 +40,7 @@ def main():
     gateway = KafkaGateway(secret=next(iter(secrets.values())), secrets=secrets,
                            broker=os.environ["GATEWAY_KAFKA_BROKER"],
                            topic=os.environ["GATEWAY_KAFKA_TOPIC"],
+                           behavioral_topic=behavioral_topic,
                            database=Path(os.environ["GATEWAY_DATABASE_FILE"]),
                            tls_context=context, kafka_transport=kafka_transport).start()
     done = threading.Event()
