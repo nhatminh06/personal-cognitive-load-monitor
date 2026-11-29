@@ -50,6 +50,9 @@ class KafkaGateway:
         self.database = Path(database)
         self.faults: queue.Queue[str] = queue.Queue(maxsize=16)
         self.lock = threading.Lock()
+        self.producer_health_lock = threading.Lock()
+        self.producer_fatal = False
+        self.producer_errors = {"fatal": 0, "retriable": 0, "other": 0}
         self.producer = Producer({
             "bootstrap.servers": broker,
             "acks": "all",
@@ -59,7 +62,7 @@ class KafkaGateway:
             "socket.timeout.ms": 2000,
             "queue.buffering.max.messages": 100,
             "log_level": 0,
-            "error_cb": lambda _error: None,
+            "error_cb": self._producer_error,
             **transport,
         })
         with closing(self._db()) as db:
@@ -86,6 +89,18 @@ class KafkaGateway:
         if tls_context is not None:
             self.server.socket = tls_context.wrap_socket(self.server.socket, server_side=True)
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+
+    def _producer_error(self, error):
+        """Keep bounded error classes only; never retain broker text or credentials."""
+        with self.producer_health_lock:
+            category = "fatal" if error.fatal() else "retriable" if error.retriable() else "other"
+            self.producer_errors[category] = min(self.producer_errors[category] + 1, 2**31 - 1)
+            if category == "fatal":
+                self.producer_fatal = True
+
+    def _fatal(self):
+        with self.producer_health_lock:
+            return self.producer_fatal
 
     def _db(self):
         db = sqlite3.connect(self.database, timeout=2)
@@ -212,6 +227,8 @@ class KafkaGateway:
                     db.execute("INSERT INTO attempts(event_id,result) VALUES (?,?)", (item["event_id"], "deduplicated"))
                     db.commit()
                     return self._reply(handler, 200, {"event_id": item["event_id"], "digest": digest})
+                if self._fatal():
+                    return self._reply(handler, 503)
                 fault = self.faults.get_nowait() if not self.faults.empty() else "ok"
                 if fault == "reject":
                     return self._reply(handler, 403)
@@ -223,20 +240,28 @@ class KafkaGateway:
                     self.producer.produce(target_topic, key=item["session_id"].encode(), value=kafka_value,
                                           on_delivery=lambda error, msg: result.append((error, msg)))
                     deadline = time.monotonic() + 3
-                    while not result and time.monotonic() < deadline:
+                    while not result and not self._fatal() and time.monotonic() < deadline:
                         self.producer.poll(min(0.1, deadline - time.monotonic()))
                 except (BufferError, KafkaException):
+                    return self._reply(handler, 503)
+                if self._fatal():
                     return self._reply(handler, 503)
                 if not result:
                     return self._reply(handler, 504)
                 error, message = result[0]
                 if error:
+                    if error.fatal():
+                        self._producer_error(error)
+                        return self._reply(handler, 503)
                     return self._reply(handler, 504 if error.retriable() else 503)
-                db.execute("INSERT INTO receipts VALUES (?,?,?,?,?)", (item["event_id"], digest,
-                           item["session_id"], message.partition(), message.offset()))
-                db.execute("INSERT INTO attempts(event_id,result,ack_ms) VALUES (?,?,?)",
-                           (item["event_id"], "published", round((time.monotonic() - sent_at) * 1000, 3)))
-                db.commit()
+                with self.producer_health_lock:
+                    if self.producer_fatal:
+                        return self._reply(handler, 503)
+                    db.execute("INSERT INTO receipts VALUES (?,?,?,?,?)", (item["event_id"], digest,
+                               item["session_id"], message.partition(), message.offset()))
+                    db.execute("INSERT INTO attempts(event_id,result,ack_ms) VALUES (?,?,?)",
+                               (item["event_id"], "published", round((time.monotonic() - sent_at) * 1000, 3)))
+                    db.commit()
                 if fault == "lost_ack":
                     return self._reply(handler, 504)
                 return self._reply(handler, 200, {"event_id": item["event_id"], "digest": digest})
