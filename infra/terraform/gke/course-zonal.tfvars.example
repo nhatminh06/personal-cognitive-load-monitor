@@ -1,0 +1,18 @@
+# Copy to a private .tfvars file only after separate cloud and billing approval.
+project_id         = "your-gcp-project-id"
+project_number     = "123456789012"
+billing_account_id = "000000-000000-000000"
+github_repository  = "nhatminh06/personal-cognitive-load-monitor"
+budget_notification_channel_ids = [
+  "projects/123456789012/notificationChannels/REPLACE_WITH_CHANNEL_ID",
+]
+master_authorized_networks = [
+  { cidr_block = "203.0.113.10/32", display_name = "operator" },
+]
+
+cluster_topology   = "zonal"
+cluster_zone       = "us-central1-a"
+cluster_name       = "cogniflow-course-zonal"
+nodes_per_zone     = 2
+machine_type       = "e2-standard-4"
+monthly_budget_usd = 75 # Alert only; never a hard spending cap.

@@ -1,0 +1,5 @@
+apiVersion: v2
+name: cogniflow-course-minio
+version: 0.1.0
+type: application
+description: Disabled-by-default single-node AIStor course demonstration

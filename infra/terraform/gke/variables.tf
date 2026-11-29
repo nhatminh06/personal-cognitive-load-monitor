@@ -8,12 +8,32 @@ variable "project_id" {
 }
 
 variable "region" {
-  description = "GCP region for the regional GKE cluster."
+  description = "GCP region for regional resources and the default regional GKE cluster."
   type        = string
   default     = "us-central1"
   validation {
     condition     = var.region == "us-central1"
     error_message = "M10 is scoped only to the owner-reviewed us-central1 planning region."
+  }
+}
+
+variable "cluster_topology" {
+  description = "Keep the existing regional cluster by default; zonal is a separate course-only profile."
+  type        = string
+  default     = "regional"
+  validation {
+    condition     = contains(["regional", "zonal"], var.cluster_topology)
+    error_message = "cluster_topology must be regional or zonal."
+  }
+}
+
+variable "cluster_zone" {
+  description = "Location used only by the zonal course profile."
+  type        = string
+  default     = "us-central1-a"
+  validation {
+    condition     = var.cluster_zone == "us-central1-a"
+    error_message = "The course zonal profile is limited to us-central1-a."
   }
 }
 
@@ -39,6 +59,10 @@ variable "nodes_per_zone" {
   description = "Fixed nodes in each node location."
   type        = number
   default     = 1
+  validation {
+    condition     = var.nodes_per_zone >= 1 && floor(var.nodes_per_zone) == var.nodes_per_zone
+    error_message = "nodes_per_zone must be a positive whole number."
+  }
 }
 
 variable "machine_type" {
