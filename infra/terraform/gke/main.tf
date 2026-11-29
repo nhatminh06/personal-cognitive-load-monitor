@@ -180,8 +180,8 @@ resource "google_secret_manager_secret_iam_member" "api_key_accessor" {
 
 resource "google_container_cluster" "primary" {
   name                = var.cluster_name
-  location            = var.region
-  node_locations      = var.node_locations
+  location            = var.cluster_topology == "zonal" ? var.cluster_zone : var.region
+  node_locations      = var.cluster_topology == "zonal" ? null : var.node_locations
   network             = google_compute_network.gke.id
   subnetwork          = google_compute_subnetwork.gke.id
   networking_mode     = "VPC_NATIVE"
@@ -226,6 +226,12 @@ resource "google_container_cluster" "primary" {
     }
   }
   addons_config {
+    dynamic "gce_persistent_disk_csi_driver_config" {
+      for_each = var.cluster_topology == "zonal" ? [1] : []
+      content {
+        enabled = true
+      }
+    }
     http_load_balancing {
       disabled = false
     }
@@ -239,9 +245,16 @@ resource "google_container_cluster" "primary" {
 
 resource "google_container_node_pool" "primary_nodes" {
   name       = "primary-node-pool"
-  location   = var.region
+  location   = google_container_cluster.primary.location
   cluster    = google_container_cluster.primary.name
   node_count = var.nodes_per_zone
+
+  lifecycle {
+    precondition {
+      condition     = var.cluster_topology != "zonal" || (var.nodes_per_zone <= 2 && var.machine_type == "e2-standard-4")
+      error_message = "The zonal course profile permits at most two e2-standard-4 nodes."
+    }
+  }
 
   node_config {
     machine_type    = var.machine_type

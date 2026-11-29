@@ -14,6 +14,41 @@ variables {
 
 run "valid_bounded_inputs" {
   command = plan
+  assert {
+    condition     = google_container_cluster.primary.location == "us-central1" && google_container_node_pool.primary_nodes.location == "us-central1"
+    error_message = "The default cluster and node pool must remain regional."
+  }
+}
+
+run "valid_course_zonal_inputs" {
+  command = plan
+  variables {
+    cluster_topology = "zonal"
+    cluster_zone     = "us-central1-a"
+    cluster_name     = "cogniflow-course-zonal"
+    nodes_per_zone   = 2
+  }
+  assert {
+    condition     = google_container_cluster.primary.location == "us-central1-a" && google_container_node_pool.primary_nodes.location == "us-central1-a" && google_container_node_pool.primary_nodes.node_count == 2 && google_container_cluster.primary.deletion_protection
+    error_message = "The course profile must have a protected zonal cluster and two zonal nodes."
+  }
+}
+
+run "reject_unknown_topology" {
+  command = plan
+  variables {
+    cluster_topology = "multi-zonal"
+  }
+  expect_failures = [var.cluster_topology]
+}
+
+run "reject_zonal_node_overflow" {
+  command = plan
+  variables {
+    cluster_topology = "zonal"
+    nodes_per_zone   = 3
+  }
+  expect_failures = [google_container_node_pool.primary_nodes]
 }
 
 run "reject_placeholder_project" {
