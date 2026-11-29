@@ -230,11 +230,14 @@ services:
     networks: [default, seaweedfs-control, spark-control]
 
   redis:
-    image: redis:7.4.12-alpine3.22
+    image: cogniflow-redis:rc3q-patched
+    build:
+      context: ../..
+      dockerfile: infra/module2/redis/Dockerfile.rc3q
     profiles: [streaming]
-    command: [sh, -c, 'exec redis-server --requirepass "$${REDIS_PASSWORD}" --appendonly yes --maxmemory 128mb --maxmemory-policy allkeys-lru']
+    command: [sh, -c, 'test -n "$${REDIS_PASSWORD}" || exit 1; exec redis-server --requirepass "$${REDIS_PASSWORD}" --appendonly yes --maxmemory 128mb --maxmemory-policy allkeys-lru']
     environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-local-development-only}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
     ports:
       - "127.0.0.1:6379:6379"
     volumes:
@@ -247,7 +250,7 @@ services:
     mem_limit: 192m
 
   flink-jobmanager:
-    image: cogniflow-flink:c42-patched
+    image: cogniflow-flink:rc3q-security
     build:
       context: ../..
       dockerfile: infra/module2/flink/Dockerfile
@@ -256,6 +259,13 @@ services:
     ports:
       - "127.0.0.1:8082:8081"
     environment:
+      COGNIFLOW_LOCAL_DEV: "true"
+      KAFKA_SECURITY_MODE: LOCAL_PLAINTEXT
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      REDIS_SECURITY_MODE: LOCAL_PLAINTEXT
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
       FLINK_PROPERTIES: |
         jobmanager.rpc.address: flink-jobmanager
         parallelism.default: 1
@@ -265,10 +275,17 @@ services:
     mem_limit: 768m
 
   flink-taskmanager:
-    image: cogniflow-flink:c42-patched
+    image: cogniflow-flink:rc3q-security
     profiles: [streaming]
     command: taskmanager
     environment:
+      COGNIFLOW_LOCAL_DEV: "true"
+      KAFKA_SECURITY_MODE: LOCAL_PLAINTEXT
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      REDIS_SECURITY_MODE: LOCAL_PLAINTEXT
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
       FLINK_PROPERTIES: |
         jobmanager.rpc.address: flink-jobmanager
         parallelism.default: 1
@@ -279,16 +296,20 @@ services:
     mem_limit: 768m
 
   flink-submit:
-    image: cogniflow-flink:c42-patched
+    image: cogniflow-flink:rc3q-security
     profiles: [streaming]
     command: >-
       sh -c 'flink run -d -m flink-jobmanager:8081
       -c io.cogniflow.streaming.SessionFeatureJob
       /opt/flink/usrlib/cogniflow-streaming.jar'
     environment:
+      COGNIFLOW_LOCAL_DEV: "true"
+      KAFKA_SECURITY_MODE: LOCAL_PLAINTEXT
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      REDIS_SECURITY_MODE: LOCAL_PLAINTEXT
       REDIS_HOST: redis
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-local-development-only}
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
       FLINK_WINDOW_SECONDS: ${FLINK_WINDOW_SECONDS:-300}
       FLINK_SLIDE_SECONDS: ${FLINK_SLIDE_SECONDS:-60}
       FLINK_OUT_OF_ORDER_SECONDS: ${FLINK_OUT_OF_ORDER_SECONDS:-120}

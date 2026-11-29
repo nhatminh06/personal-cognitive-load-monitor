@@ -1,4 +1,4 @@
-FROM maven:3.9.11-eclipse-temurin-17 AS build
+FROM maven@sha256:e4a7ace3dc0d645ed97f8d9ad0b0d3f0b14fa8d150138f27f116d7105a639b82 AS build
 WORKDIR /build
 COPY infra/module2/flink/pom.xml .
 COPY infra/module2/flink/src src
@@ -8,7 +8,7 @@ RUN MAVEN_OPTS="-Xmx1024m -XX:ActiveProcessorCount=2" mvn -q test package \
     -Dartifact=org.apache.flink:flink-metrics-prometheus:1.20.5 \
     -DoutputDirectory=/build/metrics
 
-FROM flink:1.20.5-scala_2.12-java17
+FROM flink@sha256:a8c0a2e94f655905ee995dac7b28df30641dbc00f7dee59fe0a8a2331392bab4
 USER root
 RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 COPY --from=build /build/target/cogniflow-streaming.jar /opt/flink/usrlib/cogniflow-streaming.jar
