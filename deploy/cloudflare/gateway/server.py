@@ -6,24 +6,49 @@ import json
 import os
 import signal
 import ssl
+import stat
 import threading
+from contextlib import contextmanager
 from pathlib import Path
 
 from .kafka_gateway import KafkaGateway
+
+
+@contextmanager
+def private_file(path: Path):
+    """Pin one private regular file; reject symlinks and unsafe replacement."""
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
+        info = os.fstat(fd)
+        if (not stat.S_ISREG(info.st_mode) or not info.st_size or info.st_size > 65536
+                or not info.st_mode & stat.S_IRUSR
+                or info.st_mode & 0o177 or info.st_uid not in {0, os.geteuid()}):
+            raise ValueError("invalid private gateway file")
+        yield fd
+    except OSError:
+        raise ValueError("invalid private gateway file") from None
+    finally:
+        if "fd" in locals():
+            os.close(fd)
 
 
 def main():
     cert = Path(os.environ["GATEWAY_TLS_CERT_FILE"])
     key = Path(os.environ["GATEWAY_TLS_KEY_FILE"])
     secret_file = Path(os.environ["GATEWAY_SECRETS_FILE"])
-    secrets = json.loads(secret_file.read_text())
+    with private_file(secret_file) as fd:
+        try:
+            secrets = json.loads(os.read(fd, 65537))
+        except (ValueError, UnicodeDecodeError):
+            raise ValueError("invalid secret file") from None
     if (not isinstance(secrets, dict) or not secrets or
             any(not isinstance(k, str) or not isinstance(v, str) or len(v) < 32
                 for k, v in secrets.items())):
         raise ValueError("invalid secret file")
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = ssl.TLSVersion.TLSv1_2
-    context.load_cert_chain(cert, key)
+    with private_file(key) as fd:
+        context.load_cert_chain(cert, f"/proc/self/fd/{fd}")
     mode = os.environ["GATEWAY_KAFKA_MODE"]
     behavioral_topic = os.environ.get("GATEWAY_BEHAVIORAL_TOPIC") or None
     kafka_transport = {
