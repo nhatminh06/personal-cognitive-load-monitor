@@ -1,0 +1,5 @@
+enabled: false
+image: {repository: "", digest: ""}
+kafka: {bootstrapServers: "", tlsSecret: ""}
+redis: {host: "", port: 6379, tlsSecret: ""}
+checkpoint: {storageClass: standard-rwo, size: 20Gi}

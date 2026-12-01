@@ -1,0 +1,79 @@
+{{- if .Values.enabled }}
+{{- if or (not (regexMatch "^sha256:[a-f0-9]{64}$" .Values.image.digest)) (eq .Values.image.digest (printf "sha256:%064d" 0)) }}{{ fail "qualified Airflow image digest required" }}{{ end }}
+{{- range list .Values.image.repository .Values.existing.metadataSecret .Values.existing.runtimeSecret .Values.existing.dagConfigMap }}{{ if not . }}{{ fail "Airflow image, metadata/runtime Secrets and DAG ConfigMap required" }}{{ end }}{{ end }}
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: course-airflow}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: course-airflow-logs}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: {{ .Values.logs.storageClass | quote }}
+  resources: {requests: {storage: {{ .Values.logs.size | quote }}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: course-airflow}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: course-airflow}}
+  template:
+    metadata: {labels: {app: course-airflow}}
+    spec:
+      serviceAccountName: course-airflow
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 50000, fsGroup: 50000, seccompProfile: {type: RuntimeDefault}}
+      initContainers:
+        - name: metadata-check
+          image: {{ printf "%s@%s" .Values.image.repository .Values.image.digest | quote }}
+          args: [db, check]
+          envFrom:
+            - secretRef: {name: {{ .Values.existing.metadataSecret | quote }}}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 384Mi}
+      containers:
+        {{- range $role := list "scheduler" "dag-processor" "api-server" }}
+        - name: {{ $role }}
+          image: {{ printf "%s@%s" $.Values.image.repository $.Values.image.digest | quote }}
+          args: [{{ $role | quote }}]
+          env:
+            - {name: AIRFLOW__CORE__EXECUTOR, value: LocalExecutor}
+            - {name: AIRFLOW__CORE__LOAD_EXAMPLES, value: "false"}
+            - name: JOB_RUNNER_TOKEN
+              valueFrom: {secretKeyRef: {name: {{ $.Values.existing.runtimeSecret | quote }}, key: JOB_RUNNER_TOKEN}}
+          envFrom:
+            - secretRef: {name: {{ $.Values.existing.metadataSecret | quote }}}
+          resources:
+            requests: {cpu: 150m, memory: 256Mi, ephemeral-storage: 128Mi}
+            limits: {cpu: 750m, memory: 768Mi, ephemeral-storage: 1Gi}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: dags, mountPath: /opt/airflow-home/dags, readOnly: true}
+            - {name: logs, mountPath: /opt/airflow-home/logs}
+        {{- end }}
+      volumes:
+        - {name: dags, configMap: {name: {{ .Values.existing.dagConfigMap | quote }}}}
+        - {name: logs, persistentVolumeClaim: {claimName: course-airflow-logs}}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: course-airflow-private}
+spec:
+  podSelector: {matchLabels: {app: course-airflow}}
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress:
+    - to: [{podSelector: {matchLabels: {course.cogniflow/dependency: postgres}}}]
+      ports: [{protocol: TCP, port: 5432}]
+    - to: [{podSelector: {matchExpressions: [{key: course.cogniflow/dependency, operator: In, values: [spark, dbt]}]}}]
+      ports: [{protocol: TCP, port: 8090}]
+    - to: [{podSelector: {matchLabels: {course.cogniflow/dependency: trino}}}]
+      ports: [{protocol: TCP, port: 8080}]
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}, podSelector: {matchLabels: {k8s-app: kube-dns}}}]
+      ports: [{protocol: UDP, port: 53}, {protocol: TCP, port: 53}]
+{{- end }}

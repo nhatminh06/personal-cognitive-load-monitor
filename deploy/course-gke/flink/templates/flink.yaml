@@ -1,0 +1,149 @@
+{{- if .Values.enabled }}
+{{- if or (not (regexMatch "^sha256:[a-f0-9]{64}$" .Values.image.digest)) (eq .Values.image.digest (printf "sha256:%064d" 0)) }}{{ fail "qualified Flink image digest required" }}{{ end }}
+{{- range list .Values.image.repository .Values.kafka.bootstrapServers .Values.kafka.tlsSecret .Values.redis.host .Values.redis.tlsSecret }}{{ if not . }}{{ fail "Flink image, private Kafka/Redis endpoints and TLS Secrets required" }}{{ end }}{{ end }}
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: course-flink}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: course-flink-checkpoints}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: {{ .Values.checkpoint.storageClass | quote }}
+  resources: {requests: {storage: {{ .Values.checkpoint.size | quote }}}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: course-flink}
+spec:
+  type: ClusterIP
+  selector: {app: course-flink}
+  ports: [{name: rest, port: 8081, targetPort: 8081}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: course-flink}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: course-flink}}
+  template:
+    metadata: {labels: {app: course-flink}}
+    spec:
+      serviceAccountName: course-flink
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, fsGroup: 9999, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        {{- range $role := list "jobmanager" "taskmanager" }}
+        - name: {{ $role }}
+          image: {{ printf "%s@%s" $.Values.image.repository $.Values.image.digest | quote }}
+          args: [{{ $role | quote }}]
+          env:
+            - {name: KAFKA_SECURITY_MODE, value: SSL}
+            - {name: KAFKA_BOOTSTRAP_SERVERS, value: {{ $.Values.kafka.bootstrapServers | quote }}}
+            - {name: KAFKA_TLS_TRUSTSTORE_FILE, value: /run/kafka/truststore.p12}
+            - {name: KAFKA_TLS_TRUSTSTORE_PASSWORD_FILE, value: /run/kafka/truststore_password}
+            - {name: KAFKA_TLS_KEYSTORE_FILE, value: /run/kafka/keystore.p12}
+            - {name: KAFKA_TLS_KEYSTORE_PASSWORD_FILE, value: /run/kafka/keystore_password}
+            - {name: REDIS_SECURITY_MODE, value: TLS}
+            - {name: REDIS_HOST, value: {{ $.Values.redis.host | quote }}}
+            - {name: REDIS_PORT, value: {{ $.Values.redis.port | quote }}}
+            - {name: REDIS_TLS_CA_FILE, value: /run/redis/ca.crt}
+            - {name: REDIS_USERNAME_FILE, value: /run/redis/username}
+            - {name: REDIS_PASSWORD_FILE, value: /run/redis/password}
+            - name: FLINK_PROPERTIES
+              value: |
+                jobmanager.rpc.address: localhost
+                parallelism.default: 1
+                taskmanager.numberOfTaskSlots: 1
+                state.checkpoints.dir: file:///opt/flink/checkpoints
+                state.checkpoints.num-retained: 2
+          resources:
+            requests: {cpu: 250m, memory: 512Mi, ephemeral-storage: 256Mi}
+            limits: {cpu: "1", memory: 1Gi, ephemeral-storage: 1Gi}
+          {{- if eq $role "jobmanager" }}
+          readinessProbe:
+            httpGet: {path: /overview, port: 8081}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          {{- end }}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: checkpoints, mountPath: /opt/flink/checkpoints}
+            - {name: kafka-tls, mountPath: /run/kafka, readOnly: true}
+            - {name: redis-tls, mountPath: /run/redis, readOnly: true}
+        {{- end }}
+      volumes:
+        - {name: checkpoints, persistentVolumeClaim: {claimName: course-flink-checkpoints}}
+        - {name: kafka-tls, secret: {secretName: {{ .Values.kafka.tlsSecret | quote }}, defaultMode: 0440}}
+        - {name: redis-tls, secret: {secretName: {{ .Values.redis.tlsSecret | quote }}, defaultMode: 0440}}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: course-flink-submit}
+spec:
+  schedule: "0 0 1 1 *"
+  suspend: true
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 3600
+      backoffLimit: 0
+      template:
+        metadata: {labels: {app: course-flink-submit}}
+        spec:
+          restartPolicy: Never
+          serviceAccountName: course-flink
+          automountServiceAccountToken: false
+          securityContext: {runAsNonRoot: true, fsGroup: 9999, seccompProfile: {type: RuntimeDefault}}
+          containers:
+            - name: submit
+              image: {{ printf "%s@%s" .Values.image.repository .Values.image.digest | quote }}
+              command: [/opt/flink/bin/flink]
+              args: [run, -d, -m, course-flink:8081, -c, io.cogniflow.streaming.SessionFeatureJob, /opt/flink/usrlib/cogniflow-streaming.jar]
+              env:
+                - {name: KAFKA_SECURITY_MODE, value: SSL}
+                - {name: KAFKA_BOOTSTRAP_SERVERS, value: {{ .Values.kafka.bootstrapServers | quote }}}
+                - {name: KAFKA_TLS_TRUSTSTORE_FILE, value: /run/kafka/truststore.p12}
+                - {name: KAFKA_TLS_TRUSTSTORE_PASSWORD_FILE, value: /run/kafka/truststore_password}
+                - {name: KAFKA_TLS_KEYSTORE_FILE, value: /run/kafka/keystore.p12}
+                - {name: KAFKA_TLS_KEYSTORE_PASSWORD_FILE, value: /run/kafka/keystore_password}
+                - {name: REDIS_SECURITY_MODE, value: TLS}
+                - {name: REDIS_HOST, value: {{ .Values.redis.host | quote }}}
+                - {name: REDIS_PORT, value: {{ .Values.redis.port | quote }}}
+                - {name: REDIS_TLS_CA_FILE, value: /run/redis/ca.crt}
+                - {name: REDIS_USERNAME_FILE, value: /run/redis/username}
+                - {name: REDIS_PASSWORD_FILE, value: /run/redis/password}
+              resources:
+                requests: {cpu: 100m, memory: 192Mi}
+                limits: {cpu: 500m, memory: 512Mi}
+              volumeMounts:
+                - {name: kafka-tls, mountPath: /run/kafka, readOnly: true}
+                - {name: redis-tls, mountPath: /run/redis, readOnly: true}
+          volumes:
+            - {name: kafka-tls, secret: {secretName: {{ .Values.kafka.tlsSecret | quote }}, defaultMode: 0440}}
+            - {name: redis-tls, secret: {secretName: {{ .Values.redis.tlsSecret | quote }}, defaultMode: 0440}}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: course-flink-private}
+spec:
+  podSelector:
+    matchExpressions:
+      - {key: app, operator: In, values: [course-flink, course-flink-submit]}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: course-flink-submit}}}]
+      ports: [{protocol: TCP, port: 8081}]
+  egress:
+    - to: [{podSelector: {matchLabels: {course.cogniflow/dependency: kafka}}}]
+      ports: [{protocol: TCP, port: 9093}]
+    - to: [{podSelector: {matchLabels: {course.cogniflow/dependency: redis}}}]
+      ports: [{protocol: TCP, port: {{ .Values.redis.port }}}]
+    - to: [{podSelector: {matchLabels: {app: course-flink}}}]
+      ports: [{protocol: TCP, port: 8081}]
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}, podSelector: {matchLabels: {k8s-app: kube-dns}}}]
+      ports: [{protocol: UDP, port: 53}, {protocol: TCP, port: 53}]
+{{- end }}
