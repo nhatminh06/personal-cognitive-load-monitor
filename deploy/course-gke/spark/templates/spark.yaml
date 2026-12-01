@@ -1,0 +1,3 @@
+{{- if .Values.enabled }}
+{{- fail "DEFER_SPARK_ENFORCED: Spark image, Delta/S3A dependencies and TLS source path are not qualified for GKE" }}
+{{- end }}

@@ -1,0 +1,4 @@
+enabled: false
+image: {repository: "", digest: ""}
+existing: {metadataSecret: "", runtimeSecret: "", dagConfigMap: ""}
+logs: {storageClass: standard-rwo, size: 2Gi}
