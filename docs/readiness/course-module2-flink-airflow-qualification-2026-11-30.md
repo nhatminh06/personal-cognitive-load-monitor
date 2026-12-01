@@ -1,0 +1,26 @@
+# Course Module II Flink and Airflow source qualification — 2026-11-30
+
+**Decision: both workloads remain BLOCKED for the first GKE demonstration.** Local image security and bounded probes pass, but no image was published, no GKE storage/Secret/network behavior was exercised, and Airflow's PostgreSQL metadata plus private runner chain were not executed. This is source qualification, not cloud readiness. Baseline: `848ebd33c7606fd95b5ad58ac888bdc6c60837fa` (merged PR #66). The dirty primary checkout and retained Docker control plane were preserved; this review used an isolated worktree.
+
+## Exact images and security gate
+
+| Image | Immutable local identity | Fresh full-image scan (Trivy 0.76.2) | Coverage |
+| --- | --- | --- | --- |
+| Existing Flink `cogniflow-flink:rc3q-security` | `sha256:898f7feec66449a52e2a37fd83c5d845a64acb91d9f92f1bb5e197e5039a5d68` | 0 HIGH, 0 CRITICAL | Ubuntu 22.04 OS packages and Java JAR |
+| Existing Airflow `cogniflow-airflow:c45-patched` | `sha256:57126c3aa4cd0c62eafe4b65fc73d708346f8c06f2e0468ddc83fbc8c635178d` | 0 HIGH, 0 CRITICAL | Alpine 3.24.4 OS and Python packages |
+| Rebuilt Airflow `cogniflow-airflow:course-pg-candidate` | `sha256:c62dc4a84a69bbf546868f7ad1efd671c17d8c21f7783a3688281196c3ed747a` | 0 HIGH, 0 CRITICAL | Alpine 3.24.4 OS and Python packages |
+
+All are local linux/amd64 images. The Airflow tag's current ID differs from the older C4.5 report, so the older scan was not transferred to it. The fresh vulnerability DB was updated 2026-12-01 01:08 UTC and Java DB 2026-12-01 01:00 UTC. No finding was suppressed. Local raw JSON and CycloneDX SBOMs are outside Git under `/tmp/course-{flink,airflow}*`; SHA-256 pairs (scan, SBOM) are Flink `93cd73bf94eac65f5a0de93a5d21af3f2e93b87eb0108c8aa48b60b445c8b720` / `025502a25f0a0dd248f5bb36b2de4c20b911a214ee24fd09ec167d0714cf3854` and rebuilt Airflow `b01ae7e5b1069a774c6c7dabae18cdc8c011d9b33a1f200e73ed197aa7af60cc` / `dc78bcabc981500b357aef029b7610e6cf2ea5825eafbb1aad0b5c47bd8d02a4`. These local image IDs are not registry digests and do not authorize publication or deployment. The Flink source SHA-256 values match the retained RC3Q report: job `806357acb631ecfcc442176739ef8006c4140fb698ee7e55b499ca502936a2bb`, security helper `17a823c690ffdcf888b6f0c33b1090064244ad660ba3eddec8ef9d8739ed0b37`.
+
+## Reproduced defects and correction
+
+- The existing Airflow image reported `psycopg=False`, `psycopg2=False`, `asyncpg=False`; its PostgreSQL metadata Secret would fail at startup. The Dockerfile now installs `psycopg[binary]==3.3.6`, the version in Apache Airflow 3.4.0's official Python 3.11 constraints. The rebuilt image reports Airflow 3.4.0, psycopg 3.3.6 and SQLAlchemy's `postgresql+psycopg` dialect. The official [database guide](https://airflow.apache.org/docs/apache-airflow/stable/howto/initialize-database.html) recommends psycopg for the metadata URL.
+- The Flink chart's 1 GiB per-container limit previously left process memory at the image default. It now explicitly sets both `jobmanager.memory.process.size` and `taskmanager.memory.process.size` to 768 MiB. [Flink 1.20 configuration](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/deployment/config/) states that process size should be set for containers. Runtime sizing remains UNVERIFIED.
+
+## Bounded checks and remaining gaps
+
+- Flink image uses UID/GID 9999; chart `fsGroup: 9999`, Secret mode 0440 and checkpoint PVC mount are consistent statically. Network-isolated image entrypoint `help` exited 0 and listed `jobmanager`/`taskmanager`. Actual Pod start, Job submission, mounted PVC permissions, checkpoint restore, Kafka mTLS and Redis TLS on GKE are UNVERIFIED. Historical RC3Q local authenticated Kafka/Redis and checkpoint-14 restoration evidence applies only to its recorded topology and exact image.
+- The chart now requires a mounted PostgreSQL CA file and a metadata URL configured with `sslmode=verify-full`; actual TLS handshake remains UNVERIFIED. The rebuilt Airflow image passed a disposable, network-isolated SQLite `airflow db migrate`; direct DagBag import found `cogniflow_bronze_to_gold` with no import errors. `airflow dags list` returned no data without a running DAG processor; this is not a six-task execution result. PostgreSQL migration, LocalExecutor worker execution, DAG processor/API server startup, metadata persistence, and private Spark/dbt/Trino calls are UNVERIFIED. Spark remains blocked by `DEFER_SPARK_ENFORCED`, so the full six-task DAG cannot currently succeed on GKE.
+- Strict Helm lint and synthetic enabled render checks passed for the changed Flink chart; 768 MiB settings render under 1 GiB limits. No Docker, Kubernetes or GCP resources were changed except task-owned, automatically removed probe containers and the local candidate image. Retained `cogniflow-module1-qualification-control-plane` was untouched.
+
+Next gates: review and publish freshly scanned immutable images through a separately authorized registry workflow; provide private Kafka/Redis/PostgreSQL services and approved TLS identities/Secrets; verify GKE PD CSI/PVC permissions and actual Flink checkpoint/job results; qualify PostgreSQL-backed Airflow migration, LocalExecutor and six-task DAG dependencies after Spark's independent deferral is resolved. Do not infer GKE readiness from the source checks.
