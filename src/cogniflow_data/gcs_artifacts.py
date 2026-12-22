@@ -163,3 +163,6 @@ def bind_mlflow_candidate(client: Any, identity: GCSArtifactIdentity) -> None:
     observed = client.get_model_version(identity.model_name, identity.model_version)
     if any(observed.tags.get(key) != value for key, value in tags.items()):
         raise RuntimeError("MLflow did not preserve the exact GCS candidate identity")
+    observed_run = client.get_run(identity.mlflow_run_id)
+    if any(observed_run.data.tags.get(key) != value for key, value in tags.items()):
+        raise RuntimeError("MLflow run did not preserve the exact GCS candidate identity")

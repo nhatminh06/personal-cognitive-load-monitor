@@ -76,6 +76,10 @@ class FakeMlflow:
         assert run_id == RUN_ID
         self.run_tags[key] = value
 
+    def get_run(self, run_id):
+        assert run_id == RUN_ID
+        return SimpleNamespace(data=SimpleNamespace(tags=self.run_tags.copy()))
+
 
 def test_candidate_round_trip_records_generation_and_binds_mlflow(tmp_path: Path) -> None:
     artifact = tmp_path / "model.skops"
@@ -135,3 +139,17 @@ def test_candidate_publication_is_create_only_and_candidate_only(tmp_path: Path)
         bind_mlflow_candidate(client, identity)
     with pytest.raises(ValueError, match="candidate"):
         validate_mlflow_candidate(client, "model", "1", RUN_ID)
+
+
+def test_candidate_binding_rejects_run_tag_persistence_drift(tmp_path: Path) -> None:
+    artifact = tmp_path / "model.skops"
+    artifact.write_bytes(b"candidate")
+    identity = publish_candidate(
+        FakeStorage(), bucket_name="bucket", artifact=artifact, model_name="model",
+        model_version="1", mlflow_run_id=RUN_ID, source_revision=REVISION,
+    )
+    client = FakeMlflow()
+    client.set_tag = lambda *_args: None
+
+    with pytest.raises(RuntimeError, match="MLflow run did not preserve"):
+        bind_mlflow_candidate(client, identity)

@@ -49,7 +49,7 @@ modified.
 The following local tests passed with the locked `dev` and `kserve` extras:
 
 ```text
-91 passed in 6.18s
+92 passed in 4.87s
 ```
 
 Coverage included immutable GCS artifact behavior, feature parity and online
@@ -59,6 +59,11 @@ event retry/idempotency, anomaly outbox recovery, and bronze persistence.
 The serving fixture is explicitly synthetic engineering scope; this is not
 model approval or production serving evidence. These checks do not qualify
 cloud, Kubernetes, MinIO, or Spark runtime behavior.
+
+MLflow candidate binding now verifies that the exact GCS generation identity
+persisted to both the model version and its source run. A regression test first
+reproduced the missing run-tag check, and the 92-test rerun passed after the
+fix.
 
 ## Execution environment
 
