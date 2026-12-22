@@ -15,8 +15,8 @@ variables {
 run "valid_bounded_inputs" {
   command = plan
   assert {
-    condition     = google_container_cluster.primary.location == "us-central1" && google_container_node_pool.primary_nodes.location == "us-central1"
-    error_message = "The default cluster and node pool must remain regional."
+    condition     = google_container_cluster.primary.location == "us-central1" && google_container_node_pool.primary.location == "us-central1" && google_container_node_pool.primary_nodes.node_count * length(var.node_locations) == 2 && google_container_node_pool.primary_nodes.node_config[0].machine_type == "e2-standard-4"
+    error_message = "The default regional demo must remain bounded to two e2-standard-4 nodes across its configured zones."
   }
 }
 
@@ -47,6 +47,14 @@ run "reject_zonal_node_overflow" {
   variables {
     cluster_topology = "zonal"
     nodes_per_zone   = 3
+  }
+  expect_failures = [google_container_node_pool.primary_nodes]
+}
+
+run "reject_regional_node_overflow" {
+  command = plan
+  variables {
+    nodes_per_zone = 2
   }
   expect_failures = [google_container_node_pool.primary_nodes]
 }
