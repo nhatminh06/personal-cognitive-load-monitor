@@ -17,7 +17,7 @@ packets remain tracked.
 | MLflow GCS image | Local index `sha256:a9741a4d3248444027c0f605114024e2294e25504cde7b5def31c18694f445f5`; runtime `sha256:9d92089f477271463d0753122c58d3cd2a8a7426f18a6e4c58b8d69e0aba8f05`; 0 HIGH/CRITICAL | Local-only; unpublished |
 | Deployment runner | Local index `sha256:fea8be5e98ba4defff5f8d23059c9d31103f7014b4e33b42c1aa1dcb0498d44a`; runtime `sha256:3aab5b8fe68d83df3608c6cb1f7b3c1b02798643c068345344a56b8816b2b182`; 0 HIGH/CRITICAL | Local-only; unpublished |
 | GKE/GCS | Terraform/Helm/static validation only | NOT RUN; authorization required |
-| Module I serving performance | 2026-12-22 bounded FastAPI → local KServe synthetic loopback benchmark; 100/100 succeeded, p50 7.27 ms, p95 9.47 ms, p99 19.05 ms | Local engineering fixture only; not approved-model, Kubernetes or cloud evidence |
+| Module I serving performance/recovery | 2026-12-22 bounded FastAPI → local KServe synthetic loopback: 100/100 succeeded; p50 7.27 ms, p95 9.47 ms, p99 19.05 ms; KServe restart recovered HTTP 200 in 1.50 s after outage surfaced as 503 in 0.52 s | Local engineering fixture only; not approved-model, Kubernetes rollback or cloud evidence |
 | Minimal ML lifecycle | Two isolated local synthetic data→training→MLflow candidate registrations; identical dataset/joblib digests, candidate-only versions and verified run/artifact identity | Local workflow only; registered `.skops` bytes differ and full Module II remains blocked |
 | Model release reliability | 2026-12-22: 62 candidate approval, packaging, predictor, release identity and rollback tests passed | Local unit tests; no candidate was approved, deployed or promoted |
 

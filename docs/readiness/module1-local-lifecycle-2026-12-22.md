@@ -43,7 +43,10 @@ payload hashes were
 `e9065c2fe92af6c938d489189c27c6a8efbaa0348231edfd9aa478e0b277931f`.
 The exported joblib bytes are reproducible in this fixture; the MLflow
 `.skops` container bytes and run-specific artifact metadata are not. This is
-not evidence of reproducible registered-artifact bytes.
+not evidence of reproducible registered-artifact bytes. In a read-only ZIP
+comparison, the embedded `.npy` member byte multiset matched while the
+`schema.json` hashes differed, consistent with serializer object identifiers
+changing between runs; the original artifacts were left intact.
 
 ## Local serving measurement
 
@@ -56,8 +59,22 @@ peaked at 594,198,528 bytes. Raw timings and environment details are in
 [the serving benchmark record](module1-serving-benchmark-2026-12-22.md).
 
 This is one local sequential sample, not production, concurrent-load,
-Kubernetes or cloud performance. It does not measure deployment rollback or
-restart recovery.
+Kubernetes or cloud performance.
+
+## Dependency outage recovery
+
+With the same synthetic fixture and two-CPU / 2 GiB / 30 CPU-second limits per
+process, an initial FastAPI prediction returned HTTP 200. I stopped the local
+KServe process, observed FastAPI return HTTP 503 after 0.52 s, restarted
+KServe, and observed a successful HTTP 200 prediction after 1.50 s. This tests
+service dependency-outage detection and recovery only; it is not a Kubernetes
+deployment rollback measurement.
+
+The raw HTTP timeline is
+`build/module1-serving-recovery-20261222/timeline.csv` (SHA-256
+`d46f07fa9b003138f6d2e49b8e6e41a6237766542eeff0ea20a37bc98ce32b30`); its
+summary JSON SHA-256 is
+`3b9b519fab9823f9ecd9dda29a70c0f16e26f5c87174b0e2df9898c3220c6eaa`.
 
 ## Local evidence preservation note
 
