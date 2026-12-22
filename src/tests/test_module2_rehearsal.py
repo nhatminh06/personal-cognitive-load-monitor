@@ -17,8 +17,10 @@ from scripts.module2_e2e_rehearsal import (
     SPARK_IMAGE_ID,
     UNQUALIFIED_IMAGES,
     create_secret_file,
+    profiles_for_groups,
     validate_isolation,
     validate_image_security,
+    validate_group_services,
     validate_project,
     validate_resolved_config,
     validate_resources,
@@ -77,7 +79,7 @@ def resolved_config(project: str = "cogniflow-rehearsal-test") -> dict:
     services = {}
     for service, port in zip(("kafka", "minio", "trino", "redis", "flink-jobmanager"), PORTS.__dict__.values()):
         services[service] = {"ports": [{"host_ip": "127.0.0.1", "published": str(port)}]}
-    services["spark"] = {"read_only": True, "user": "185:185"}
+    services["spark"] = {"image": SPARK_IMAGE, "read_only": True, "user": "185:185"}
     services["flink-taskmanager"] = {"environment": {"REDIS_PASSWORD": "fixture-secret"}}
     return {
         "name": project,
@@ -144,6 +146,53 @@ def test_rehearsal_image_gate_rejects_drift_and_unqualified_images() -> None:
     observed["redis:7.4.12-alpine3.22"] = "sha256:wrong"
     with pytest.raises(RuntimeError, match="qualified image ID changed"):
         validate_image_security(observed, (), set(QUALIFIED_IMAGE_IDS))
+
+
+def test_streaming_image_qualification_does_not_require_spark_identity() -> None:
+    configured = {"cogniflow-kafka:c43-patched"}
+    observed = {**QUALIFIED_IMAGE_IDS, SPARK_IMAGE: "sha256:unapproved-local-image"}
+    validate_image_security(observed, (), configured)
+
+
+def test_selected_spark_still_requires_sec022_image_identity() -> None:
+    configured = {SPARK_IMAGE}
+    observed = {SPARK_IMAGE: "sha256:unapproved-local-image"}
+    with pytest.raises(RuntimeError, match="Spark image ID"):
+        validate_image_security(
+            observed,
+            (),
+            configured,
+            today=date(2026, 12, 22),
+            exception_text="ACCEPTED RISK — LOCAL DEVELOPMENT ONLY",
+        )
+
+
+def test_runtime_groups_resolve_required_profiles_and_reject_unknown_groups() -> None:
+    profiles = profiles_for_groups(["streaming"])
+    assert profiles == ("ingestion", "streaming")
+    assert "batch" not in profiles
+    assert "orchestration-dev" not in profiles
+    with pytest.raises(ValueError, match="unknown runtime group"):
+        profiles_for_groups(["streaming", "mystery"])
+
+
+def test_streaming_group_requires_its_runtime_services_and_excludes_spark() -> None:
+    services = {name: {} for name in (
+        "kafka", "kafka-init", "redis", "flink-jobmanager", "flink-taskmanager", "flink-submit"
+    )}
+    validate_group_services({"services": services}, ["streaming"])
+    services["spark"] = {"image": SPARK_IMAGE}
+    with pytest.raises(RuntimeError, match="does not select batch"):
+        validate_group_services({"services": services}, ["streaming"])
+    with pytest.raises(RuntimeError, match="services are missing"):
+        validate_group_services({"services": {}}, ["streaming"])
+
+
+def test_composite_groups_require_their_dependency_services() -> None:
+    with pytest.raises(RuntimeError, match="services are missing"):
+        validate_group_services({"services": {"spark": {"image": SPARK_IMAGE}}}, ["batch"])
+    with pytest.raises(RuntimeError, match="services are missing"):
+        validate_group_services({"services": {"airflow": {}}}, ["orchestration"])
 
 
 def test_evidence_redacts_secrets_and_hashes_captured_output(tmp_path: Path) -> None:
