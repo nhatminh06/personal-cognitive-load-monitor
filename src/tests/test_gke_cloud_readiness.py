@@ -184,7 +184,10 @@ def test_cloud_mlflow_clients_preserve_candidate_and_release_boundaries() -> Non
     assert registration.count("mlflow.artifacts.download_artifacts") >= 2
     assert 'tags.get("approval_status") != "approved"' in packaging
     assert "registered MLflow artifact integrity verification failed" in packaging
-    assert not (ROOT / ".github/workflows/release.yaml").exists()
+    release = (ROOT / ".github/workflows/release.yaml").read_text()
+    assert "workflow_dispatch:" in release
+    assert "needs: [test, package]" in release
+    assert "name: production-release" in release
 
 
 def test_gke_kfp_runtime_identity_is_explicit_and_namespace_scoped() -> None:
@@ -384,10 +387,11 @@ def test_cloud_guardrails_and_two_node_budget_are_enforceable() -> None:
     assert peak["memory_mib"] <= usable["memory_mib"]
 
 
-def test_publication_candidate_ci_has_no_release_or_cloud_execution() -> None:
+def test_release_ci_requires_tests_and_separate_manual_deployment() -> None:
     workflows = ROOT / ".github/workflows"
     assert {path.name for path in workflows.glob("*.yaml")} == {
-        "ci-cd.yaml", "release-qualification.yaml",
+        "ci-cd.yaml", "release-qualification.yaml", "release.yaml",
+        "deploy-module1.yaml", "deploy-knative.yaml",
     }
     ci = (workflows / "ci-cd.yaml").read_text()
     assert "pull_request:" in ci
@@ -395,10 +399,9 @@ def test_publication_candidate_ci_has_no_release_or_cloud_execution() -> None:
     assert "--cov-fail-under=81" in ci
     assert "fetch-depth: 0" in ci
     assert "gitleaks git" in ci and "gitleaks dir" in ci
-    for forbidden in (
-        "workflow_dispatch", "id-token: write", "packages: write", "docker push",
-        "helm upgrade", "kubectl", "google-github-actions", "docker/login-action",
-    ):
+    assert "needs: [test, secret-scan]" in ci
+    assert "github.ref == 'refs/heads/main' && github.event_name == 'push'" in ci
+    for forbidden in ("workflow_dispatch", "helm upgrade", "kubectl", "google-github-actions"):
         assert forbidden not in ci
 
 
