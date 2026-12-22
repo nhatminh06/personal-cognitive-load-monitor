@@ -251,6 +251,10 @@ resource "google_container_node_pool" "primary_nodes" {
 
   lifecycle {
     precondition {
+      condition     = var.cluster_topology != "regional" || length(var.node_locations) * var.nodes_per_zone == 2
+      error_message = "The regional demo profile is bounded to exactly two total nodes across its configured zones."
+    }
+    precondition {
       condition     = var.cluster_topology != "zonal" || (var.nodes_per_zone <= 2 && var.machine_type == "e2-standard-4")
       error_message = "The zonal course profile permits at most two e2-standard-4 nodes."
     }
