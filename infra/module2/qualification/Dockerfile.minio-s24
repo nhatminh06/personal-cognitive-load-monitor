@@ -1,0 +1,24 @@
+FROM golang:1.24.8-alpine3.22@sha256:e89daba6691cee7e338c17467e3d8777ff18d80ee62ff544808971fd51189282 AS build
+
+ARG MINIO_SOURCE_REVISION=9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a
+ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOPROXY=https://proxy.golang.org,direct
+RUN test "$MINIO_SOURCE_REVISION" = 9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a \
+    && GOBIN=/out go install github.com/minio/minio@RELEASE.2025-10-15T17-29-55Z \
+    && test "$(go version)" = 'go version go1.24.8 linux/amd64' \
+    && mkdir -p /runtime-data \
+    && touch /runtime-data/.volume \
+    && chown 10001:10001 /runtime-data
+
+FROM scratch
+COPY --from=build /out/minio /usr/local/bin/minio
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=build --chown=10001:10001 /runtime-data /data
+LABEL org.opencontainers.image.title="CogniFlow genuine MinIO source candidate" \
+      org.opencontainers.image.source="https://github.com/minio/minio" \
+      org.opencontainers.image.version="RELEASE.2025-10-15T17-29-55Z" \
+      org.opencontainers.image.revision="9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a" \
+      org.opencontainers.image.licenses="AGPL-3.0"
+USER 10001:10001
+WORKDIR /data
+EXPOSE 9000 9001
+ENTRYPOINT ["/usr/local/bin/minio"]
