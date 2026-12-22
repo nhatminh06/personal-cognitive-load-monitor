@@ -5,15 +5,17 @@
 No Spark candidate passed the configured HIGH/CRITICAL gate. Spark execution
 remains deferred and SEC-022 was not changed.
 
-| Candidate | Runtime and compatibility | Image size | Trivy HIGH / CRITICAL | Result |
+| Candidate | Runtime and compatibility | Image digest / size | Trivy HIGH / CRITICAL | Scan JSON / SBOM SHA-256 |
 | --- | --- | ---: | ---: | --- |
-| `cogniflow-spark:3.5.10-java17` | Apache Spark 3.5.10, Scala 2.12.18, Java 17, Hadoop client 3.3.4; S3A and AWS SDK bundle absent | 1.86 GB | 931 / 55 | Blocked |
-| `apache/spark:3.5.5-scala2.12-java17-python3-ubuntu` | Apache Spark 3.5.5, Scala 2.12, Java 17 | 1.87 GB | 934 / 55 | Blocked |
-| `cogniflow-spark:3.5.5-delta-3.3.2` | Spark 3.5.5, Scala 2.12, Java 11, Ubuntu 20.04 | 1.62 GB | 154 / 5 | Blocked: Java 11 and the base OS are unsuitable for a supported runtime |
+| `apache/spark:3.5.10` | Spark 3.5.10, Scala 2.12.18, Java 17, Hadoop client 3.3.4; S3A and AWS SDK bundle absent | `sha256:f1110dcf657da69b714af4c5aa91655f966570f0bd4c3c78e5ea31163b47bb3c` / 1.86 GB | 931 / 55 | `93101be7171c12f8ec0f3cb59464d8dc3ef2b8383a1ff8bd637e5f7cda7aecc9` / `85ab1f4b918ac3016badcae43960884227c4bdb1242ffc82f3cabec87e1dd7ce` |
+| `spark-java17-os-test:local` | Spark 3.5.5, Scala 2.12, Java 17 | `sha256:d53d917597badcc43717103df6e00dbdc157f54d4bd321223f24e67c1073eb19` / 2.47 GB | 934 / 55 | `f079e8a7e0684d0a40fa897a3fc28d1789c040deaa4990f96e10e16b6a07f8c4` / `c98937757cbcd5203bcf623b29375e8145b1f3c0c0b1e525ab1f5dbb1543c06b8` |
+| `cogniflow-spark:3.5.5-delta-3.3.2` | Spark 3.5.5, Scala 2.12, Java 11, Ubuntu 20.04 | `sha256:9f18d58fc659e838087f928517761d01c1129378353627bbef7d6e4199298d8e` / 1.62 GB | 154 / 5 | `cc445eb65b74d63887a48a5b2a7e2aec98c1f393da18668932791990022c283a` / `513e1b95c260a5f3df759e52ba919d083c85b078ac1066a04075e471f6048b32` |
 
-The Spark 3.5.10 scan and SBOM from S2.2 remain indexed by the S2.2
-qualification record. Fresh S2.4 scans of the two local 3.5.5 candidates are
-under `build/module2-s24-20261222/`. No Spark job or cluster was started.
+All three Spark scan reports and SBOMs are preserved under the ignored local
+`build/module2-s24-20261222/` directory (3.5.10 is also recorded in S2.2).
+An Apache Spark 3.5.5 Java 17 image was inspected separately at 1.87 GB but was
+not substituted for the scanned `spark-java17-os-test:local` candidate. No
+Spark job or cluster was started.
 
 ## Genuine MinIO source candidates
 
