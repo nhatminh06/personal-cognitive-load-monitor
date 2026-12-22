@@ -158,7 +158,7 @@ services:
     image: cogniflow-trino:c44-patched
     build:
       context: ./trino
-    profiles: [analytics]
+    profiles: [analytics, query]
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-cogniflow-local}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-local-development-only}
