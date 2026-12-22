@@ -9,6 +9,7 @@ services:
     command: server -dir=/data -filer=true -master.port=9333 -volume.port=8080 -volume.max=32 -filer.port=8888 -ip=seaweedfs -master.telemetry=false
 
   kafka:
+    image: cogniflow-kafka:s21-20261222
     environment:
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://127.0.0.1:${REHEARSAL_KAFKA_PORT:?set REHEARSAL_KAFKA_PORT}
     ports: !override
@@ -23,13 +24,22 @@ services:
       - 127.0.0.1:${REHEARSAL_TRINO_PORT:?set REHEARSAL_TRINO_PORT}:8080
 
   redis:
+    image: cogniflow-redis:s21-20261222
     ports: !override
       - 127.0.0.1:${REHEARSAL_REDIS_PORT:?set REHEARSAL_REDIS_PORT}:6379
 
   flink-jobmanager:
+    image: cogniflow-flink:s21-20261222
     ports: !override
       - 127.0.0.1:${REHEARSAL_FLINK_PORT:?set REHEARSAL_FLINK_PORT}:8081
 
   flink-taskmanager:
+    image: cogniflow-flink:s21-20261222
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+
+  kafka-init:
+    image: cogniflow-kafka:s21-20261222
+
+  flink-submit:
+    image: cogniflow-flink:s21-20261222

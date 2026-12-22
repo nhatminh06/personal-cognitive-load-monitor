@@ -1,0 +1,3 @@
+# Parent identity is verified against the S2 scan before building.
+FROM cogniflow-redis:rc3q-patched
+RUN apk add --no-cache --upgrade busybox=1.37.0-r24 busybox-binsh=1.37.0-r24 ssl_client=1.37.0-r24 libcrypto3=3.5.10-r0 libssl3=3.5.10-r0

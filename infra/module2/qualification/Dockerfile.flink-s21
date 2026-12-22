@@ -1,0 +1,7 @@
+# Parent identity is verified against the S2 scan before building.
+FROM cogniflow-flink:rc3q-security
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libc-bin=2.35-0ubuntu3.19 libc6=2.35-0ubuntu3.19 locales=2.35-0ubuntu3.19 \
+    && rm -rf /var/lib/apt/lists/*
+USER flink

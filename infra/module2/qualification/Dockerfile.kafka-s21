@@ -1,0 +1,5 @@
+# Parent identity is verified against the S2 scan before building.
+FROM cogniflow-kafka:c43-patched
+USER root
+RUN apk add --no-cache --upgrade busybox=1.37.0-r35 busybox-binsh=1.37.0-r35 ssl_client=1.37.0-r35 libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 openssl=3.5.10-r0
+USER appuser
