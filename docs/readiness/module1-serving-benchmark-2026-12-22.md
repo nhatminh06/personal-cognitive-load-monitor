@@ -45,5 +45,6 @@ JSON summary SHA-256 is
 This single sequential sample does not establish concurrent throughput,
 statistical confidence, production-model latency, Kubernetes overhead, or
 cloud performance. RSS was sampled for the two server PIDs at 25 ms intervals;
-it is not a cgroup-wide memory peak. No disk workload, model promotion,
-rollback timing, or deployment recovery was measured.
+it is not a cgroup-wide memory peak. No disk workload, model promotion, or
+deployment rollback was measured. Dependency outage recovery is recorded
+separately in the local lifecycle evidence.
