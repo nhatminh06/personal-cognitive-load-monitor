@@ -33,7 +33,7 @@ runtime; the smaller second image uses `scratch`:
 | Local candidate | Image digest | Runtime image size | Trivy HIGH / CRITICAL | SBOM SHA-256 | Scan JSON SHA-256 |
 | --- | --- | ---: | ---: | --- | --- |
 | `cogniflow-minio:s24-source-20261222` | `sha256:f5f538fbfbe546d68db1c2bc96e9dd331c4b325ed395b3ef964d50b448efad29` | 234,524,603 bytes | 88 / 7 | `44629c6144b6c4599fd02ad05612e47a0de2145cc645468797beacb52bbf4a86` | `4833b048c24be8dd136aeb527affae4e15a4f0779c07d528093cf4b5a3724c71` |
-| `cogniflow-minio:s24-source-scratch-20261222` | `sha256:7368c8a6c119cd37af91e581de5513fe2cfecf9c4d871a959813e999c88b8a9e` | 151,406,080 bytes | 75 / 7 | `d6b5fa103da0c34b77fff3226233f782cb23a7ec3dad0c87044bc08bedbdf225` | `f41b6f3c2429f19faf134d729991a994d97053d8e7b4d29955a328d4bc4e992f` |
+| `cogniflow-minio:s24-source-scratch-20261222` | `sha256:7368c8a6c119cd37af91e581de5513fe2cfecf9c4d871a959813e999c88b8a9e` | 219,143,561 bytes | 75 / 7 | `d6b5fa103da0c34b77fff3226233f782cb23a7ec3dad0c87044bc08bedbdf225` | `f41b6f3c2429f19faf134d729991a994d97053d8e7b4d29955a328d4bc4e992f` |
 
 The scratch runtime removed all OS package findings; the remaining findings
 are in `/usr/local/bin/minio`. Neither candidate qualifies. Their full Trivy
