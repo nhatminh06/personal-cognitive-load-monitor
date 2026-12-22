@@ -227,3 +227,14 @@ def test_isolated_demo_cannot_target_shared_module2_project() -> None:
     assert "cogniflow-module2" not in guide
     assert "unique Compose project" in guide
     assert "private secret file" in guide
+
+
+def test_s21_streaming_candidates_require_exact_approved_ids() -> None:
+    candidates = {
+        "cogniflow-flink:s21-20261222": "sha256:bc8d0cd393751084d439a74c7c271e38fbde13114e6c5dc1b9b8009c1f0595c7",
+        "cogniflow-redis:s21-20261222": "sha256:301f882cecf327067e27bcb0057198772b91c9cdcb6d37d6971deebee5bea097",
+        "cogniflow-kafka:s21-20261222": "sha256:aca2f35d81fce1c73284b398e25e277743a20d01f43448330ecae3ed7c99fceb",
+    }
+    validate_image_security(candidates, (), set(candidates))
+    with pytest.raises(RuntimeError, match="qualified image ID changed"):
+        validate_image_security({**candidates, "cogniflow-flink:s21-20261222": "sha256:wrong"}, (), set(candidates))

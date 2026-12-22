@@ -24,6 +24,9 @@ IVY_MANIFEST = ROOT / "infra/module2/spark/ivy-manifest.sha256"
 SPARK_IMAGE = "cogniflow-spark:3.5.5-delta-3.3.2"
 SPARK_IMAGE_ID = "sha256:d55eac37429cb0d94208d79fcae0f1002662b1d9700eb1b4a522bbe6cf2bb0e8"
 QUALIFIED_IMAGE_IDS = {
+    "cogniflow-flink:s21-20261222": "sha256:bc8d0cd393751084d439a74c7c271e38fbde13114e6c5dc1b9b8009c1f0595c7",
+    "cogniflow-redis:s21-20261222": "sha256:301f882cecf327067e27bcb0057198772b91c9cdcb6d37d6971deebee5bea097",
+    "cogniflow-kafka:s21-20261222": "sha256:aca2f35d81fce1c73284b398e25e277743a20d01f43448330ecae3ed7c99fceb",
     "cogniflow-kafka:c43-patched": "sha256:a90beec03332d23649e3728e53ee13049fcf76564cabdc11ac940baaa0fc0d53",
     "cogniflow-trino:c44-patched": "sha256:7e24d2c127be225318e5bd7e01e861893e37589829452f97a5d0b467beae34cf",
     "cogniflow-airflow:c45-patched": "sha256:ae2ef43a79bd744ec3956e5aff2412d7a3af51f4559b0e374376b28c48f986c3",

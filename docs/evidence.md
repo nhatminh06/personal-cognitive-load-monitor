@@ -24,3 +24,5 @@ and required handoff items remain in [submission_checklist.md](submission_checkl
 Candidate review packets `synthetic-candidate-20261117.json` and
 `c22-candidate.json`, the predeclared C22 evaluation protocol and the model
 candidate owner-review record are deliberately retained.
+
+- [S2.1 exact streaming image and local runtime qualification](readiness/module2-s21-streaming-2026-12-22.md).
