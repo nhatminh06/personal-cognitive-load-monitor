@@ -15,7 +15,7 @@ variables {
 run "valid_bounded_inputs" {
   command = plan
   assert {
-    condition     = google_container_cluster.primary.location == "us-central1" && google_container_node_pool.primary.location == "us-central1" && google_container_node_pool.primary_nodes.node_count * length(var.node_locations) == 2 && google_container_node_pool.primary_nodes.node_config[0].machine_type == "e2-standard-4"
+    condition     = google_container_cluster.primary.location == "us-central1" && google_container_node_pool.primary_nodes.location == "us-central1" && google_container_node_pool.primary_nodes.node_count * length(var.node_locations) == 2 && google_container_node_pool.primary_nodes.node_config[0].machine_type == "e2-standard-4"
     error_message = "The default regional demo must remain bounded to two e2-standard-4 nodes across its configured zones."
   }
 }
