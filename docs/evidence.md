@@ -20,6 +20,7 @@ packets remain tracked.
 | Module I serving performance/recovery | 2026-12-22 bounded FastAPI → local KServe synthetic loopback: 100/100 succeeded; p50 7.27 ms, p95 9.47 ms, p99 19.05 ms; KServe restart recovered HTTP 200 in 1.50 s after outage surfaced as 503 in 0.52 s | Local engineering fixture only; not approved-model, Kubernetes rollback or cloud evidence |
 | Minimal ML lifecycle | Two isolated local synthetic data→training→MLflow candidate registrations; identical dataset/joblib digests, candidate-only versions and verified run/artifact identity | Local workflow only; registered `.skops` bytes differ and full Module II remains blocked |
 | Model release reliability | 2026-12-22: 62 candidate approval, packaging, predictor, release identity and rollback tests passed | Local unit tests; no candidate was approved, deployed or promoted |
+| API and model-client contracts | 2026-12-22: 94 API and serving-client tests passed | Unit-level auth, validation and backend-failure behavior; no approved-model deployment |
 
 The original weighted rubric is [course-rubric-2026.md](course-rubric-2026.md),
 the original engineering checklist is [requirement-matrix.md](requirement-matrix.md),
