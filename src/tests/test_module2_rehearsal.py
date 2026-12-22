@@ -238,3 +238,25 @@ def test_s21_streaming_candidates_require_exact_approved_ids() -> None:
     validate_image_security(candidates, (), set(candidates))
     with pytest.raises(RuntimeError, match="qualified image ID changed"):
         validate_image_security({**candidates, "cogniflow-flink:s21-20261222": "sha256:wrong"}, (), set(candidates))
+
+
+def test_query_group_uses_lake_and_trino_without_dbt_or_spark() -> None:
+    assert profiles_for_groups(["query"]) == ("lake", "query")
+    services = {name: {} for name in ("seaweedfs", "minio", "minio-init", "trino")}
+    validate_group_services({"services": services}, ["query"])
+    with pytest.raises(RuntimeError, match="services are missing"):
+        validate_group_services({"services": {"trino": {}}}, ["query"])
+
+
+def test_storage_and_airflow_candidates_exclude_blocked_dbt() -> None:
+    selected = {
+        "cogniflow-seaweedfs:s21-20261222",
+        "cogniflow-minio-init:s21-20261222",
+        "cogniflow-trino:s21-20261222",
+        "cogniflow-airflow:s21-20261222",
+    }
+    validate_image_security(QUALIFIED_IMAGE_IDS, (), selected)
+    assert profiles_for_groups(["airflow"]) == ("orchestration-dev",)
+    validate_group_services({"services": {"airflow": {}}}, ["airflow"])
+    with pytest.raises(RuntimeError, match="unqualified images"):
+        validate_image_security(QUALIFIED_IMAGE_IDS, (), selected | {"cogniflow-dbt:s21-20261222"})

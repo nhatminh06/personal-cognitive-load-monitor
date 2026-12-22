@@ -180,7 +180,9 @@ def run(database: Path, brokers: str, redis_url: str) -> dict[str, object]:
     repository = FocusSessionRepository(database)
     session_id, older, newer = asyncio.run(_prepare(repository, api_key))
     publisher = KafkaPublisher()
+    publish_started = time.monotonic()
     published_initial = publish_pending(repository, publisher, limit=25)
+    publish_elapsed = time.monotonic() - publish_started
 
     feature_consumer = _consumer(brokers, FEATURE_TOPIC)
     redis_client = redis.Redis.from_url(redis_url, socket_timeout=2, decode_responses=False)
@@ -190,6 +192,7 @@ def run(database: Path, brokers: str, redis_url: str) -> dict[str, object]:
             feature_consumer, "source_event_id", newer["event_id"]
         )
         live = _wait_redis(redis_client, redis_key, newer["event_id"])
+        projection_elapsed = time.monotonic() - publish_started
         expected = behavioral_features(BehavioralActivityEvent.model_validate(newer))
         kafka_feature = BehavioralFeatureRecord.model_validate(feature_payload)
         differences = [
@@ -231,7 +234,11 @@ def run(database: Path, brokers: str, redis_url: str) -> dict[str, object]:
         "window_id": newer["window_id"], "feature_cutoff": newer["feature_cutoff"],
         "feature_partition": feature_partition, "feature_offset": feature_offset,
         "dlq_partition": dlq_partition, "dlq_offset": dlq_offset,
-        "published_initial": published_initial, "duplicate_redis_unchanged": True,
+        "published_initial": published_initial,
+        "initial_publish_duration_seconds": publish_elapsed,
+        "initial_publish_events_per_second": published_initial / publish_elapsed,
+        "initial_publish_to_feature_seconds": projection_elapsed,
+        "duplicate_redis_unchanged": True,
         "older_redis_rejected": True, "optional_counts_null": True,
     }
 

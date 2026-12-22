@@ -23,7 +23,12 @@ SEC022 = ROOT / "docs/security-audit/sec-022-development-exception-proposal.md"
 IVY_MANIFEST = ROOT / "infra/module2/spark/ivy-manifest.sha256"
 SPARK_IMAGE = "cogniflow-spark:3.5.5-delta-3.3.2"
 SPARK_IMAGE_ID = "sha256:d55eac37429cb0d94208d79fcae0f1002662b1d9700eb1b4a522bbe6cf2bb0e8"
+# Exact local rehearsal admission identities; evidence: docs/readiness/module2-s21-streaming-2026-12-22.md.
 QUALIFIED_IMAGE_IDS = {
+    "cogniflow-seaweedfs:s21-20261222": "sha256:6b131a5c6c7634c3dc0e0e92ed8412d54c5c84975209afdbb4ecb36003df46ec",
+    "cogniflow-minio-init:s21-20261222": "sha256:7c089cb4b8be37f9d0bb8711eac7bb872215864feea7f2d6814a66fc0286eea2",
+    "cogniflow-trino:s21-20261222": "sha256:a2a3151903663b9ac0a8e4079984562a52e87a2dd7df3ec4085126a5946d9b49",
+    "cogniflow-airflow:s21-20261222": "sha256:eb67e9a9658614c409415e4e5aec42c9af586357870a1aac7ca80faa81cda624",
     "cogniflow-flink:s21-20261222": "sha256:bc8d0cd393751084d439a74c7c271e38fbde13114e6c5dc1b9b8009c1f0595c7",
     "cogniflow-redis:s21-20261222": "sha256:301f882cecf327067e27bcb0057198772b91c9cdcb6d37d6971deebee5bea097",
     "cogniflow-kafka:s21-20261222": "sha256:aca2f35d81fce1c73284b398e25e277743a20d01f43448330ecae3ed7c99fceb",
@@ -42,6 +47,8 @@ PROFILE_GROUPS = {
     "lake": ("lake",),
     "batch": ("lake", "batch"),
     "analytics": ("lake", "analytics"),
+    "query": ("lake", "query"),
+    "airflow": ("orchestration-dev",),
     "orchestration": ("ingestion", "lake", "analytics", "streaming", "orchestration", "orchestration-dev"),
     "all": ("ingestion", "lake", "batch", "analytics", "streaming", "orchestration", "orchestration-dev"),
 }
@@ -53,6 +60,8 @@ GROUP_SERVICES = {
     "lake": LAKE_SERVICES,
     "batch": LAKE_SERVICES | {"spark"},
     "analytics": ANALYTICS_SERVICES,
+    "query": LAKE_SERVICES | {"trino"},
+    "airflow": {"airflow"},
     "orchestration": LAKE_SERVICES | STREAMING_SERVICES | ANALYTICS_SERVICES | {"dbt-runner", "airflow"},
 }
 GROUP_SERVICES["all"] = set().union(*GROUP_SERVICES.values())

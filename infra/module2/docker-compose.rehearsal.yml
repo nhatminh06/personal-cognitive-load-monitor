@@ -6,6 +6,7 @@ networks:
 
 services:
   seaweedfs:
+    image: cogniflow-seaweedfs:s21-20261222
     command: server -dir=/data -filer=true -master.port=9333 -volume.port=8080 -volume.max=32 -filer.port=8888 -ip=seaweedfs -master.telemetry=false
 
   kafka:
@@ -16,10 +17,12 @@ services:
       - 127.0.0.1:${REHEARSAL_KAFKA_PORT}:29092
 
   minio:
+    image: cogniflow-seaweedfs:s21-20261222
     ports: !override
       - 127.0.0.1:${REHEARSAL_S3_PORT:?set REHEARSAL_S3_PORT}:9000
 
   trino:
+    image: cogniflow-trino:s21-20261222
     ports: !override
       - 127.0.0.1:${REHEARSAL_TRINO_PORT:?set REHEARSAL_TRINO_PORT}:8080
 
@@ -43,3 +46,9 @@ services:
 
   flink-submit:
     image: cogniflow-flink:s21-20261222
+
+  minio-init:
+    image: cogniflow-minio-init:s21-20261222
+
+  airflow:
+    image: cogniflow-airflow:s21-20261222

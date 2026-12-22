@@ -1,0 +1,4 @@
+FROM cogniflow-minio-init:c42-alpine-upgrade
+USER root
+RUN apk add --no-cache --upgrade busybox=1.37.0-r35 busybox-binsh=1.37.0-r35 ssl_client=1.37.0-r35 libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 krb5-libs=1.22.5-r0 sqlite-libs=3.54.1-r1
+USER minio-init
