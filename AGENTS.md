@@ -18,3 +18,13 @@ Compose config validation and backend-free Terraform validation for relevant cha
 Keep source and compiled KFP YAML synchronized. Distinguish static, unit, container,
 Kubernetes and cloud results; never promote historical evidence to a fresh pass.
 SEC-022 permits only its recorded isolated local Spark scope, never GKE.
+
+## Engineering skill invocation
+
+- Use Ponytail for implementation and review tasks; keep changes scoped and avoid new dependencies unless required.
+- Use Graphify only for architecture or relationship questions when a graph is already available, or when an explicit graph build is requested. Do not build or refresh repository-wide graphs during routine maintenance.
+- Use Superpowers skills selectively: debugging for unclear failures, TDD when requested or when behavior needs a regression check, and verification before reporting completion. Do not use planning or delegation skills for routine bounded edits.
+- Use Context7 only when current upstream library documentation is needed; do not send private source or secrets.
+- Use Trail of Bits security skills for targeted threat modeling or security-sensitive changes, not as a default repository audit.
+- Use Diagram Design only when a shareable, polished diagram is requested; use Mermaid for small engineering diagrams.
+- Before adding external skills/plugins, verify the canonical upstream, license, version or commit, required permissions, and whether an equivalent installation already exists. Keep installation workspace-local where possible.

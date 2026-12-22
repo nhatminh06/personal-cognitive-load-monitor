@@ -34,6 +34,25 @@ QUALIFIED_IMAGE_IDS = {
     "redis:7.4.12-alpine3.22": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
 }
 UNQUALIFIED_IMAGES = (SPARK_IMAGE,)
+PROFILE_GROUPS = {
+    "streaming": ("ingestion", "streaming"),
+    "lake": ("lake",),
+    "batch": ("lake", "batch"),
+    "analytics": ("lake", "analytics"),
+    "orchestration": ("ingestion", "lake", "analytics", "streaming", "orchestration", "orchestration-dev"),
+    "all": ("ingestion", "lake", "batch", "analytics", "streaming", "orchestration", "orchestration-dev"),
+}
+LAKE_SERVICES = {"seaweedfs", "minio", "minio-init"}
+STREAMING_SERVICES = {"kafka", "kafka-init", "redis", "flink-jobmanager", "flink-taskmanager", "flink-submit"}
+ANALYTICS_SERVICES = LAKE_SERVICES | {"trino", "dbt"}
+GROUP_SERVICES = {
+    "streaming": STREAMING_SERVICES,
+    "lake": LAKE_SERVICES,
+    "batch": LAKE_SERVICES | {"spark"},
+    "analytics": ANALYTICS_SERVICES,
+    "orchestration": LAKE_SERVICES | STREAMING_SERVICES | ANALYTICS_SERVICES | {"dbt-runner", "airflow"},
+}
+GROUP_SERVICES["all"] = set().union(*GROUP_SERVICES.values())
 MIN_AVAILABLE_BYTES = 6 * 1024**3
 MIN_DISK_BYTES = 10 * 1024**3
 PROJECT_PATTERN = re.compile(r"^cogniflow-rehearsal-[a-z0-9-]+$")
@@ -117,14 +136,55 @@ def validate_sec022(today: date, image_id: str, exception_text: str) -> None:
         raise RuntimeError("Spark image ID does not match the SEC-022 approval")
 
 
-def validate_image_security(observed: dict[str, str], blockers: tuple[str, ...], configured: set[str]) -> None:
-    if configured != set(QUALIFIED_IMAGE_IDS) | set(blockers):
-        raise RuntimeError("resolved Compose image inventory changed")
-    for image, expected in QUALIFIED_IMAGE_IDS.items():
+def profiles_for_groups(groups: list[str]) -> tuple[str, ...]:
+    unknown = set(groups) - set(PROFILE_GROUPS)
+    if unknown:
+        raise ValueError(f"unknown runtime group: {', '.join(sorted(unknown))}")
+    if not groups or ("all" in groups and len(groups) > 1):
+        raise ValueError("runtime group 'all' must be selected alone")
+    return tuple(dict.fromkeys(profile for group in groups for profile in PROFILE_GROUPS[group]))
+
+
+def validate_group_services(config: dict[str, Any], groups: list[str]) -> None:
+    services = config.get("services", {})
+    required = set().union(*(GROUP_SERVICES[group] for group in groups))
+    missing = required - set(services)
+    if missing:
+        raise RuntimeError(f"runtime group services are missing: {sorted(missing)}")
+    selected_for_spark = "all" in groups or "batch" in groups
+    if "spark" in services and not selected_for_spark:
+        raise RuntimeError("Spark appeared in a runtime group that does not select batch")
+    if "spark" in services and services["spark"].get("image") != SPARK_IMAGE:
+        raise RuntimeError("selected Spark image name differs from the SEC-022 image")
+
+
+def validate_image_security(
+    observed: dict[str, str],
+    blockers: tuple[str, ...],
+    configured: set[str],
+    *,
+    today: date | None = None,
+    exception_text: str | None = None,
+) -> None:
+    configured = set(configured)
+    if SPARK_IMAGE in configured:
+        if SPARK_IMAGE in blockers:
+            raise RuntimeError(f"image security gate failed: {SPARK_IMAGE}")
+        if today is None or exception_text is None:
+            raise RuntimeError("Spark selection requires SEC-022 evidence")
+        validate_sec022(today, observed.get(SPARK_IMAGE, ""), exception_text)
+    allowed = set(QUALIFIED_IMAGE_IDS) | set(blockers)
+    if SPARK_IMAGE in configured:
+        allowed.add(SPARK_IMAGE)
+    if not configured <= allowed:
+        unknown = sorted(configured - allowed)
+        raise RuntimeError(f"resolved Compose image inventory changed; unqualified images: {unknown}")
+    if blockers and configured.intersection(blockers):
+        raise RuntimeError(f"image security gate failed: {', '.join(sorted(configured.intersection(blockers)))}")
+    for image in configured.intersection(QUALIFIED_IMAGE_IDS):
+        expected = QUALIFIED_IMAGE_IDS[image]
         if observed.get(image) != expected:
             raise RuntimeError(f"qualified image ID changed: {image}")
-    if blockers:
-        raise RuntimeError(f"image security gate failed: {', '.join(blockers)}")
 
 
 def redact(text: str, secret_values: list[str]) -> str:
@@ -210,15 +270,19 @@ def validate_resolved_config(config: dict[str, Any], project: str, ports: Ports)
         "flink-jobmanager": ports.flink,
     }
     for service, published in expected.items():
+        if service not in config["services"]:
+            continue
         mappings = config["services"][service].get("ports", [])
         if len(mappings) != 1 or mappings[0].get("host_ip") != "127.0.0.1" or int(mappings[0]["published"]) != published:
             raise RuntimeError(f"resolved host-port isolation failed for {service}")
-    spark = config["services"]["spark"]
-    if spark.get("ports") or spark.get("read_only") is not True or spark.get("user") != "185:185":
-        raise RuntimeError("resolved Spark isolation controls are incomplete")
-    if not config["services"]["flink-taskmanager"].get("environment", {}).get("REDIS_PASSWORD"):
+    if SPARK_IMAGE in {service.get("image") for service in config["services"].values()}:
+        spark = config["services"].get("spark", {})
+        if spark.get("ports") or spark.get("read_only") is not True or spark.get("user") != "185:185":
+            raise RuntimeError("resolved Spark isolation controls are incomplete")
+    taskmanager = config["services"].get("flink-taskmanager", {})
+    if taskmanager and not taskmanager.get("environment", {}).get("REDIS_PASSWORD"):
         raise RuntimeError("resolved Flink TaskManager credential is missing")
-    if any(not details.get("internal") for name, details in config["networks"].items() if name in {"spark-storage", "spark-control"}):
+    if any(not config["networks"][name].get("internal") for name in ("spark-storage", "spark-control") if name in config["networks"]):
         raise RuntimeError("resolved Spark networks must be internal")
     if any(not details.get("name", "").startswith(f"{project}_") for details in config["volumes"].values()):
         raise RuntimeError("resolved volumes are not owned by the rehearsal project")
@@ -236,6 +300,7 @@ def main() -> None:
         description="Validate isolation and create an evidence directory; runtime phases remain explicit."
     )
     parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--group", action="append", choices=tuple(PROFILE_GROUPS))
     parser.add_argument("--project")
     parser.add_argument("--run-dir", type=Path)
     args = parser.parse_args()
@@ -251,9 +316,8 @@ def main() -> None:
     validate_resources(available_memory(), shutil.disk_usage(ROOT).free)
     validate_isolation(project, ports, containers, networks)
 
-    image = docker_json(["docker", "image", "inspect", SPARK_IMAGE])
-    validate_sec022(date.today(), image[0]["Id"], SEC022.read_text())
-    observed = {name: docker_json(["docker", "image", "inspect", name])[0]["Id"] for name in QUALIFIED_IMAGE_IDS}
+    groups = args.group or ["all"]
+    profiles = profiles_for_groups(groups)
     env = os.environ.copy()
     env.update(
         {
@@ -276,16 +340,29 @@ def main() -> None:
         env[key]
         for key in ("MINIO_ROOT_USER", "MINIO_ROOT_PASSWORD", "REDIS_PASSWORD", "JOB_RUNNER_TOKEN", "COGNIFLOW_API_KEY")
     ]
-    resolved_command = compose_command(["ingestion", "lake", "batch", "analytics", "streaming", "orchestration", "orchestration-dev"], "config", "--format", "json")
+    resolved_command = compose_command(list(profiles), "config", "--format", "json")
     resolved = run(resolved_command, env=env)
     if resolved.returncode:
         raise RuntimeError(redact(resolved.stderr.strip(), secret_values))
     config = json.loads(resolved.stdout)
+    validate_group_services(config, groups)
     validate_resolved_config(config, project, ports)
     configured = {service["image"] for service in config["services"].values()}
-    validate_image_security(observed, (), configured - {SPARK_IMAGE})
+    observed = {
+        name: docker_json(["docker", "image", "inspect", name])[0]["Id"]
+        for name in configured.intersection(QUALIFIED_IMAGE_IDS)
+    }
+    if SPARK_IMAGE in configured:
+        observed[SPARK_IMAGE] = docker_json(["docker", "image", "inspect", SPARK_IMAGE])[0]["Id"]
+    validate_image_security(
+        observed,
+        tuple(image for image in UNQUALIFIED_IMAGES if image in configured and image != SPARK_IMAGE),
+        configured,
+        today=date.today(),
+        exception_text=SEC022.read_text() if SPARK_IMAGE in configured else None,
+    )
     if not args.execute:
-        print(json.dumps({"status": "dry-run", "project": project, "ports": asdict(ports), "sec022": "passed"}, sort_keys=True))
+        print(json.dumps({"status": "dry-run", "project": project, "groups": groups, "profiles": profiles, "ports": asdict(ports), "sec022": "passed" if SPARK_IMAGE in configured else "not-applicable"}, sort_keys=True))
         return
 
     run_dir = (args.run_dir or ROOT / "build/module2-rehearsal" / project).resolve()
@@ -307,10 +384,12 @@ def main() -> None:
             "status": "preflight-passed",
             "git_commit": run(["git", "rev-parse", "HEAD"]).stdout.strip(),
             "project": project,
+            "groups": groups,
+            "profiles": profiles,
             "ports": asdict(ports),
-            "sec022": "passed",
-            "spark_image_id": SPARK_IMAGE_ID,
-            "ivy_manifest_sha256": hashlib.sha256(IVY_MANIFEST.read_bytes()).hexdigest(),
+            "sec022": "passed" if SPARK_IMAGE in configured else "not-applicable",
+            "spark_image_id": observed.get(SPARK_IMAGE),
+            "ivy_manifest_sha256": hashlib.sha256(IVY_MANIFEST.read_bytes()).hexdigest() if SPARK_IMAGE in configured else None,
             "runtime_executed": False,
             "cleanup_status": "not-started",
         }
