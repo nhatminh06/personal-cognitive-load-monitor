@@ -26,3 +26,4 @@ Candidate review packets `synthetic-candidate-20261117.json` and
 candidate owner-review record are deliberately retained.
 
 - [S2.1 exact streaming image and local runtime qualification](readiness/module2-s21-streaming-2026-12-22.md).
+- [S2.2 Spark scan and dbt remediation qualification](readiness/module2-s22-spark-dbt-qualification-2026-12-22.md).

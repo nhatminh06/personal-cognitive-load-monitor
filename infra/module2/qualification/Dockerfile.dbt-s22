@@ -1,0 +1,12 @@
+FROM python:3.11.18-alpine3.24@sha256:7fbad8e4652eae0186429a6f26cf5b23e27e8c6fd7ac4d0cfd7a6988cdeea1e1 AS trino-client
+RUN pip install --no-cache-dir --no-deps --target /tmp/trino trino==0.341.0
+
+FROM cogniflow-dbt:s21-20261222
+
+USER root
+COPY --from=trino-client /tmp/trino/trino /usr/local/lib/python3.11/site-packages/trino
+COPY --from=trino-client /tmp/trino/trino-0.341.0.dist-info /usr/local/lib/python3.11/site-packages/trino-0.341.0.dist-info
+RUN rm -rf /usr/local/lib/python3.11/site-packages/orjson \
+        /usr/local/lib/python3.11/site-packages/orjson-*.dist-info
+
+USER dbt
