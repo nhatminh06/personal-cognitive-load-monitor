@@ -109,3 +109,11 @@ run "reject_public_control_plane_range" {
   }
   expect_failures = [var.master_authorized_networks]
 }
+
+run "reject_unreviewed_machine_type" {
+  command = plan
+  variables {
+    machine_type = "e2-standard-8"
+  }
+  expect_failures = [var.machine_type]
+}
