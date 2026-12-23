@@ -10,6 +10,13 @@ paths = ['''docs/track-b/(phase-0a1/captures/[^/]+|phase-0a2/captures/track-b-0a
 regexTarget = "line"
 regexes = ['''^\s*"(?:created_by": "ENV )?GPG_KEY=A035C8C19219BA821ECEA86B64E628F8D684696D",?$''']
 
+[[rules.allowlists]]
+description = "Exact public Apache Spark signer fingerprint in qualification notes; upstream apache/spark-docker tools/template.py"
+condition = "AND"
+paths = ['''docs/readiness/module2-s22-spark-dbt-qualification-2026-12-22\.md$''']
+regexTarget = "secret"
+regexes = ['''^9442A2610B63B3F61860285F43F1222E5362CCF5$''']
+
 [[rules]]
 id = "sourcegraph-access-token"
 [[rules.allowlists]]
