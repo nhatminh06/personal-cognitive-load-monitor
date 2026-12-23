@@ -268,10 +268,11 @@ jobs:
             image="${REGISTRY}/${name}:${GITHUB_SHA}"
             metadata="build/release-evidence/${name}.json"
             docker buildx build --file "$dockerfile" --tag "$image" --push \
+              --build-arg COGNIFLOW_CODE_REVISION="$GITHUB_SHA" \
               --provenance=mode=max --sbom=true --metadata-file "$metadata" .
             digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$metadata")
             reference="${REGISTRY}/${name}@${digest}"
-            trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+            trivy image --severity HIGH,CRITICAL --exit-code 1 \
               --format json --output "build/release-evidence/${name}.trivy.json" "$reference"
             cosign sign "$reference"
             cosign verify \

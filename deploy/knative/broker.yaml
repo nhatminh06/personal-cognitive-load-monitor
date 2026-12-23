@@ -9,5 +9,5 @@ spec:
   config:
     apiVersion: v1
     kind: ConfigMap
-    name: config-br-default-channel
+    name: cogniflow-kafka-channel
     namespace: knative-eventing

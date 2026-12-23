@@ -37,6 +37,18 @@ def render(
         raise ValueError("durable channel ConfigMap must be a DNS label")
     if durable_channel_configmap == "config-br-default-channel":
         raise ValueError("production Broker must not use the default in-memory channel config")
+    template = yaml.safe_load((source / "kafka-channel-template.yaml").read_text())
+    if (template.get("kind") != "ConfigMap"
+            or template.get("metadata", {}).get("name") != durable_channel_configmap
+            or template.get("metadata", {}).get("namespace") != "knative-eventing"):
+        raise ValueError("durable channel ConfigMap identity does not match the reviewed template")
+    channel = yaml.safe_load(template.get("data", {}).get("channel-template-spec", ""))
+    if (channel.get("apiVersion") != "messaging.knative.dev/v1"
+            or channel.get("kind") != "KafkaChannel"
+            or channel.get("spec") != {
+                "numPartitions": 3, "replicationFactor": 3, "retentionDuration": "PT168H"
+            }):
+        raise ValueError("durable KafkaChannel template must use the qualified 3/3/168h settings")
     for filename in FILES:
         for document in yaml.safe_load_all((source / filename).read_text()):
             if not document:
@@ -69,7 +81,7 @@ def main() -> None:
     parser.add_argument("--source", type=Path, default=Path("deploy/knative"))
     parser.add_argument("--event-consumer", required=True)
     parser.add_argument("--anomaly-detector", required=True)
-    parser.add_argument("--durable-channel-configmap", required=True)
+    parser.add_argument("--durable-channel-configmap", default="cogniflow-kafka-channel")
     args = parser.parse_args()
     try:
         sys.stdout.write(
