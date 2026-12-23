@@ -69,6 +69,10 @@ variable "machine_type" {
   description = "GKE node machine type."
   type        = string
   default     = "e2-standard-4"
+  validation {
+    condition     = var.machine_type == "e2-standard-4"
+    error_message = "The reviewed deployment permits only e2-standard-4 nodes."
+  }
 }
 
 variable "nodes_ipv4_cidr" {
