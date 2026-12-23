@@ -1,0 +1,194 @@
+[
+  {
+    "path": "build/pre-gcp-20261223/all-pods-final.json",
+    "sha256": "8611b69a4c0109d7f5100bdae83146701ae3c960bfab6f366fb2951ff7e5116a"
+  },
+  {
+    "path": "build/pre-gcp-20261223/anomaly-build.json",
+    "sha256": "5fe9f7ff29f817b56b20c8727fc4af4151d06c5da1e03ed5bee44110d2876e0e"
+  },
+  {
+    "path": "build/pre-gcp-20261223/api-build.json",
+    "sha256": "f35a73d143921e70aa46ae091955dd70d8b64b6fb976b44b175ff88595527059"
+  },
+  {
+    "path": "build/pre-gcp-20261223/cert-manager-pinned.yaml",
+    "sha256": "10296c31543de80cebd89761233dd1c31e6fe6ca6d6d80dde1255b6465f959ee"
+  },
+  {
+    "path": "build/pre-gcp-20261223/clusters-after-teardown.txt",
+    "sha256": "07ab40a345a832e11df4a9c8e0dd47d819cc9c2ec813599b7de1f50c7fd32f73"
+  },
+  {
+    "path": "build/pre-gcp-20261223/consumer-build.json",
+    "sha256": "f8723b153d465899f289aa1e52a3fd8e0f1bcc573d0fb6c5915e405f64af7fcd"
+  },
+  {
+    "path": "build/pre-gcp-20261223/container-resources.txt",
+    "sha256": "aa4c626ce3fe66cae15447203dae2dd7469eb7090695e0348d452dc62614eb7c"
+  },
+  {
+    "path": "build/pre-gcp-20261223/engineering-package.json",
+    "sha256": "b1765bc101e735d674a26f8cdfcc32675b9e6cfe3010332a0abc88d956e589d8"
+  },
+  {
+    "path": "build/pre-gcp-20261223/eventing.yaml",
+    "sha256": "89837d0e1e74525cafc06d0bab341bcd502be1e4a65e727d112b7e23c50593ff"
+  },
+  {
+    "path": "build/pre-gcp-20261223/helm-gke-render.log",
+    "sha256": "cf012ef3eabe5d86792c510c75a6e49b2fb3be1a9f85940122747acb9dca9788"
+  },
+  {
+    "path": "build/pre-gcp-20261223/helm-lint.log",
+    "sha256": "14f737e6c1ba94c569b89bf78b8510fd90366254f80c05745ba87d8920207866"
+  },
+  {
+    "path": "build/pre-gcp-20261223/helm-local.yaml",
+    "sha256": "b8c8bd6be86f4263a79d8c57b362fa5cae7dd4e72b0fe4751d299be5b6e71b6b"
+  },
+  {
+    "path": "build/pre-gcp-20261223/image-identities.json",
+    "sha256": "a8286309d4c0fb1ba21a0479b4875461d5d54ec4e42d4c25285f07f347a72be9"
+  },
+  {
+    "path": "build/pre-gcp-20261223/kserve-build.json",
+    "sha256": "30285fa5aea6f8b3ba1798a31bf5e5294cc63ea4fe1d675d8cf7388304ae9da8"
+  },
+  {
+    "path": "build/pre-gcp-20261223/kserve-standard.yaml",
+    "sha256": "e4b2f0606f314eac9d1f48ffc265ecd03d424d327f070f609f2acf87654a1c13"
+  },
+  {
+    "path": "build/pre-gcp-20261223/make-test-complete.log",
+    "sha256": "ff338ed410195fcc8a4de8c8b36c5b76453911813159a711ef2abb691725f115"
+  },
+  {
+    "path": "build/pre-gcp-20261223/retained-after-teardown.txt",
+    "sha256": "08e3b3992a16d333541adbb1a071b06c9e86eb9be3c0f9d8c247a03e9e4c9ec1"
+  },
+  {
+    "path": "build/pre-gcp-20261223/retained-before-teardown.txt",
+    "sha256": "08e3b3992a16d333541adbb1a071b06c9e86eb9be3c0f9d8c247a03e9e4c9ec1"
+  },
+  {
+    "path": "build/pre-gcp-20261223/ruff.log",
+    "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete.log",
+    "sha256": "68443b18b5cd78816f335b2f8d553244dcb610cc99409d76133a431a0d5260f1"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/alerts.sqlite3",
+    "sha256": "be657de80b016dd3dc2f82719a9efdc41bee3fe0dfe1e983f1b4630736ef613b"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/alerts.sqlite3-shm",
+    "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/alerts.sqlite3-wal",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/anomalies.sqlite3",
+    "sha256": "2e72f6eaddad54fad29e4932bf26a3562bef5ad19ec5d42eb472d5c5d113ae9c"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/anomalies.sqlite3-shm",
+    "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/anomalies.sqlite3-wal",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/broker.json",
+    "sha256": "5cda1e11efa5c38fe6d6795683c3089732a600ba75ca5b06a9ade6fdfcc69fc3"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/checks.json",
+    "sha256": "eb2c932dcafed99b7eb832cdc92320b11faeca35e7feb58d87355b3ccf801106"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/dead-letters.sqlite3",
+    "sha256": "3c31814f79aa0b64f186714496f72e0f1c21530ad47149e552e8d075b8d0422c"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/dead-letters.sqlite3-shm",
+    "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/dead-letters.sqlite3-wal",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/deployments.json",
+    "sha256": "1d9a66093f571f25f40fca77945af85115031329dffc831e49d34c9ae2142752"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/events.sqlite3",
+    "sha256": "a7f8c5d567a862799a8f283546836afa14a81aaa95ac319b567855b458209812"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/events.sqlite3-shm",
+    "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/events.sqlite3-wal",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/failed-consumer-metrics.txt",
+    "sha256": "31670f79aa8ae2aa14e28a0610e92dc878641b9a5b2ea72f0c723000e257f86f"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/forward-0.log",
+    "sha256": "c37254609a7a05a6c2ed28ffbe24cc5e954d51dfa9b98881cc5b7211ca6053c0"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/forward-1.log",
+    "sha256": "b799c5cb463e1c55f17f7e92737425615a9c185f0dde189407276377b1a9c9c1"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/forward-2.log",
+    "sha256": "a96ee76ab992736a7c3950f52209ec60fd33fb02422912354aee5b3920304431"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/forward-3.log",
+    "sha256": "5869186f5a37b9f139fc3b586838819920f3d3d7eab26012c2ac268b3c0cc7d2"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/forward-4.log",
+    "sha256": "3b6b7ba5d901f4e7fcc4731b405f7be58715f1d891b41601568f81e4e6637aa5"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/inferenceservice.json",
+    "sha256": "9d096c256c116f8b92ea9a47a4a7fd67b12452c2f03552371ddf62b3290d940f"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/pods.json",
+    "sha256": "8dfd4e416f53a2032512e0b38220a655b0d132f4cd532125cfeb48117200b233"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/pvc.json",
+    "sha256": "2a9bd1f4561e0bba93f71cd4f97e1a9ea9ee8134de53ed215f0a8b02d65c6173"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-complete/trigger.json",
+    "sha256": "2cddd474f71728fed0287c5fa64088d2a5b8a785b239f32058ec41995222aedc"
+  },
+  {
+    "path": "build/pre-gcp-20261223/runtime-resources.json",
+    "sha256": "ea0c4fe4063db339e1b086d5b226bbefd542c95e751a08de0ff8997e11347891"
+  },
+  {
+    "path": "build/pre-gcp-20261223/teardown.log",
+    "sha256": "5c6894ed51238414a3aad661423917ccc7aaae84cf45f03017c39a15546832af"
+  },
+  {
+    "path": "build/pre-gcp-20261223/terraform-validate.log",
+    "sha256": "f7997225125835fdd14060ac776d273f394b874f9a481b9e2122c83dc8adc5c1"
+  }
+]

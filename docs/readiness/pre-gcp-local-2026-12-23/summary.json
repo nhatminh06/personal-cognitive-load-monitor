@@ -1,0 +1,154 @@
+{
+  "date": "2026-12-23",
+  "PRE_GCP_READY": "NO",
+  "local_runtime_acceptance": "PASS",
+  "application_source_commit": "749db18edd668543874b1e0b68f7feebd62f397e",
+  "runner_sha256": "c47ffad142993c485bf4cd7ec8060b72fbd5a0b2d3119e80ab9208ba522dde72",
+  "cluster": "cogniflow-pre-gcp-20261223",
+  "kubernetes": "1.35.8",
+  "eventing": "1.23.0",
+  "kserve_controller": "0.21.0",
+  "cert_manager": "1.21.2",
+  "runtime_checks_passed": 44,
+  "database_snapshot_counts": {
+    "events": {
+      "events": 9
+    },
+    "dead-letters": {
+      "events": 1
+    },
+    "alerts": {
+      "alerts": 2
+    },
+    "anomalies": {
+      "event_log": 9,
+      "deliveries": 9,
+      "alerts": 2,
+      "outbox": 2,
+      "pending_outbox": 0,
+      "outbox_attempts": [
+        0,
+        6
+      ]
+    }
+  },
+  "resource_bounds": {
+    "activity-consumer/consumer": {
+      "limits": {
+        "cpu": "250m",
+        "memory": "192Mi"
+      },
+      "requests": {
+        "cpu": "50m",
+        "memory": "64Mi"
+      }
+    },
+    "activity-dead-letter/consumer": {
+      "limits": {
+        "cpu": "200m",
+        "memory": "128Mi"
+      },
+      "requests": {
+        "cpu": "25m",
+        "memory": "48Mi"
+      }
+    },
+    "anomaly-alert-sink/sink": {
+      "limits": {
+        "cpu": "150m",
+        "memory": "128Mi"
+      },
+      "requests": {
+        "cpu": "25m",
+        "memory": "48Mi"
+      }
+    },
+    "anomaly-detector/detector": {
+      "limits": {
+        "cpu": "250m",
+        "memory": "192Mi"
+      },
+      "requests": {
+        "cpu": "50m",
+        "memory": "64Mi"
+      }
+    },
+    "api/api": {
+      "limits": {
+        "cpu": "1",
+        "memory": "768Mi"
+      },
+      "requests": {
+        "cpu": "100m",
+        "memory": "192Mi"
+      }
+    },
+    "integration-engineering-predictor/kserve-container": {
+      "limits": {
+        "cpu": "1",
+        "memory": "768Mi"
+      },
+      "requests": {
+        "cpu": "100m",
+        "memory": "192Mi"
+      }
+    },
+    "kserve/kserve": {
+      "limits": {
+        "cpu": "1",
+        "memory": "768Mi"
+      },
+      "requests": {
+        "cpu": "100m",
+        "memory": "192Mi"
+      }
+    }
+  },
+  "regression": {
+    "passed": 739,
+    "skipped": 1,
+    "coverage_percent": 87.0,
+    "coverage_gate_percent": 81
+  },
+  "static_validation": {
+    "ruff": "PASS",
+    "helm_lint": "PASS",
+    "local_helm_render": "PASS",
+    "gke_helm_placeholder_rejection": "PASS",
+    "compose_mvp": "PASS",
+    "compose_module2": "PASS",
+    "terraform_backend_free_validate": "PASS",
+    "terraform_fmt": "PASS"
+  },
+  "model_approved": false,
+  "cloud_resources_created": false,
+  "images_published": false,
+  "broker_transport": "InMemoryChannel; application SQLite logging/outbox is persistent, transport durability is not qualified",
+  "network_policy_enforcement": "not claimed: kindnet does not enforce NetworkPolicy",
+  "preserved_requirements": [
+    "SEC-022",
+    "DEFER_SPARK_ENFORCED",
+    "DEFER_KFP",
+    "explicit model approval"
+  ],
+  "skills_used": [
+    "Ponytail",
+    "Superpowers systematic-debugging",
+    "Superpowers verification-before-completion",
+    "Context7: Knative and KServe installation docs",
+    "Trail of Bits gh-cli"
+  ],
+  "skills_not_used": {
+    "Graphify": "no architecture/relationship question or explicit graph build",
+    "Diagram Design": "no polished diagram requested",
+    "Trail of Bits security audit skills": "no broad audit or cryptographic change"
+  },
+  "remaining_blockers": [
+    "The exact MLflow candidate has no explicit owner approval or approved release package.",
+    "The four application release images have no published/verified Artifact Registry references and exact release qualification bundle; historical security evidence is preserved, not relabeled.",
+    "GKE Helm/Terraform production inputs remain placeholders, including project/identity/budget/operator-network values; production Eventing durable-channel configuration is not supplied."
+  ],
+  "teardown_command": "kind delete cluster --name cogniflow-pre-gcp-20261223 --kubeconfig build/pre-gcp-20261223/kubeconfig",
+  "teardown": "PASS",
+  "retained_qualification_container_unchanged_across_teardown": true
+}

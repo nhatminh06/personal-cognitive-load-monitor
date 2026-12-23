@@ -33,3 +33,4 @@ candidate owner-review record are deliberately retained.
 - [S2.2 Spark scan and dbt remediation qualification](readiness/module2-s22-spark-dbt-qualification-2026-12-22.md).
 - [Bounded local synthetic serving benchmark](readiness/module1-serving-benchmark-2026-12-22.md).
 - [Minimal local ML lifecycle evidence](readiness/module1-local-lifecycle-2026-12-22.md).
+- [Bounded pre-GCP local integration: 44 Kubernetes runtime assertions, exact MLflow candidate boundary and deployment checks](readiness/pre-gcp-local-2026-12-23.md).

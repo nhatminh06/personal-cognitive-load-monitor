@@ -1,0 +1,219 @@
+{
+  "application_images": {
+    "api": {
+      "local_reference": "docker.io/library/cogniflow-api@sha256:4bd1d116c0ae37ca31602fb131575b34a436b327061f1ff68d490cf0b10e05e1",
+      "linux_amd64_manifest": "sha256:3985a5ab2dcee7edbb64045b4f7c436135ca4f075cc6e679ca8ef90028ee7094",
+      "source_commit": "749db18edd668543874b1e0b68f7feebd62f397e",
+      "published": false
+    },
+    "kserve": {
+      "local_reference": "docker.io/library/cogniflow-kserve@sha256:93a1999c7d449d0897a8636b9631bc020be0dffb43d1b4eeeff5f7e8fc2b82dd",
+      "linux_amd64_manifest": "sha256:c3a1b0f56415e4b8995d2f3fc11ac7d8425f7655ec8f4545ed80e1cd6baca7c8",
+      "source_commit": "749db18edd668543874b1e0b68f7feebd62f397e",
+      "published": false
+    },
+    "consumer": {
+      "local_reference": "docker.io/library/cogniflow-event-consumer@sha256:10c2d9aeeb2d7a8e3778e07a8526e8c95ca4e5a997ae70d3f421346c4db49b1b",
+      "linux_amd64_manifest": "sha256:51e4cd5503edf56e794cba8f50288ae89e55a2035f3dfa440197c16b21d05942",
+      "source_commit": "749db18edd668543874b1e0b68f7feebd62f397e",
+      "published": false
+    },
+    "anomaly": {
+      "local_reference": "docker.io/library/cogniflow-anomaly-detector@sha256:f0f80be3725113086c5f8cc98d5b67a334380f84c04ed9bfd1abcfc659a513dd",
+      "linux_amd64_manifest": "sha256:c05c6fbcdef72b10e6eca39dc679ba3be6cb4e01226d6f287d23ef522a408c76",
+      "source_commit": "749db18edd668543874b1e0b68f7feebd62f397e",
+      "published": false
+    }
+  },
+  "runtime_containers": [
+    {
+      "namespace": "cert-manager",
+      "pod": "cert-manager-754df967bc-5htvs",
+      "container": "cert-manager-controller",
+      "specified_image": "quay.io/jetstack/cert-manager-controller@sha256:57bb397c639e0e94184ba67848e5dad04284f24645e521e764a0ee5f5002f286",
+      "resolved_image_id": "quay.io/jetstack/cert-manager-controller@sha256:57bb397c639e0e94184ba67848e5dad04284f24645e521e764a0ee5f5002f286",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "cert-manager",
+      "pod": "cert-manager-cainjector-7656c8f5b6-8z6kp",
+      "container": "cert-manager-cainjector",
+      "specified_image": "quay.io/jetstack/cert-manager-cainjector@sha256:aa2bc58725d92a643f5069dde58abc93b65566ded8951348873ac9ee7efef66c",
+      "resolved_image_id": "quay.io/jetstack/cert-manager-cainjector@sha256:aa2bc58725d92a643f5069dde58abc93b65566ded8951348873ac9ee7efef66c",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "cert-manager",
+      "pod": "cert-manager-webhook-57dc44894-48vjk",
+      "container": "cert-manager-webhook",
+      "specified_image": "quay.io/jetstack/cert-manager-webhook@sha256:b929259301ee75270ab4651d5e6bd4ba7b6624b1ce48ba767d064295a9312101",
+      "resolved_image_id": "quay.io/jetstack/cert-manager-webhook@sha256:a60e2dac46dbb8a7f3df95c54ce941012f54c2fe022f0ee55aaa1ab40ed957ae",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "cogniflow-eventing",
+      "pod": "activity-consumer-dc877f45c-rx58t",
+      "container": "consumer",
+      "specified_image": "docker.io/library/cogniflow-event-consumer@sha256:10c2d9aeeb2d7a8e3778e07a8526e8c95ca4e5a997ae70d3f421346c4db49b1b",
+      "resolved_image_id": "docker.io/library/cogniflow-event-consumer@sha256:10c2d9aeeb2d7a8e3778e07a8526e8c95ca4e5a997ae70d3f421346c4db49b1b",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "cogniflow-eventing",
+      "pod": "activity-dead-letter-c74594cd4-pnxw5",
+      "container": "consumer",
+      "specified_image": "docker.io/library/cogniflow-event-consumer@sha256:10c2d9aeeb2d7a8e3778e07a8526e8c95ca4e5a997ae70d3f421346c4db49b1b",
+      "resolved_image_id": "docker.io/library/cogniflow-event-consumer@sha256:10c2d9aeeb2d7a8e3778e07a8526e8c95ca4e5a997ae70d3f421346c4db49b1b",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "cogniflow-eventing",
+      "pod": "anomaly-alert-sink-654fd5f698-h8st6",
+      "container": "sink",
+      "specified_image": "docker.io/library/cogniflow-anomaly-detector@sha256:f0f80be3725113086c5f8cc98d5b67a334380f84c04ed9bfd1abcfc659a513dd",
+      "resolved_image_id": "docker.io/library/cogniflow-anomaly-detector@sha256:f0f80be3725113086c5f8cc98d5b67a334380f84c04ed9bfd1abcfc659a513dd",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "cogniflow-eventing",
+      "pod": "anomaly-detector-76bbf4599b-bd66v",
+      "container": "detector",
+      "specified_image": "docker.io/library/cogniflow-anomaly-detector@sha256:f0f80be3725113086c5f8cc98d5b67a334380f84c04ed9bfd1abcfc659a513dd",
+      "resolved_image_id": "docker.io/library/cogniflow-anomaly-detector@sha256:f0f80be3725113086c5f8cc98d5b67a334380f84c04ed9bfd1abcfc659a513dd",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "cogniflow-eventing",
+      "pod": "api-b875bf5df-4vgp5",
+      "container": "api",
+      "specified_image": "docker.io/library/cogniflow-api@sha256:4bd1d116c0ae37ca31602fb131575b34a436b327061f1ff68d490cf0b10e05e1",
+      "resolved_image_id": "docker.io/library/cogniflow-api@sha256:4bd1d116c0ae37ca31602fb131575b34a436b327061f1ff68d490cf0b10e05e1",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "cogniflow-eventing",
+      "pod": "integration-engineering-predictor-df4dd6977-j5t6f",
+      "container": "kserve-container",
+      "specified_image": "docker.io/library/cogniflow-kserve@sha256:93a1999c7d449d0897a8636b9631bc020be0dffb43d1b4eeeff5f7e8fc2b82dd",
+      "resolved_image_id": "docker.io/library/cogniflow-kserve@sha256:93a1999c7d449d0897a8636b9631bc020be0dffb43d1b4eeeff5f7e8fc2b82dd",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "cogniflow-eventing",
+      "pod": "kserve-848f6cfd59-lprzm",
+      "container": "kserve",
+      "specified_image": "docker.io/library/cogniflow-kserve@sha256:93a1999c7d449d0897a8636b9631bc020be0dffb43d1b4eeeff5f7e8fc2b82dd",
+      "resolved_image_id": "docker.io/library/cogniflow-kserve@sha256:93a1999c7d449d0897a8636b9631bc020be0dffb43d1b4eeeff5f7e8fc2b82dd",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "knative-eventing",
+      "pod": "eventing-controller-5cb794cf5b-qr72s",
+      "container": "eventing-controller",
+      "specified_image": "gcr.io/knative-releases/knative.dev/eventing/cmd/controller@sha256:dd385d5632b8ce1a49c45421a3a11db91837c8fb12ea56c7ebde4f9aad2e825c",
+      "resolved_image_id": "gcr.io/knative-releases/knative.dev/eventing/cmd/controller@sha256:dd385d5632b8ce1a49c45421a3a11db91837c8fb12ea56c7ebde4f9aad2e825c",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "knative-eventing",
+      "pod": "eventing-webhook-65cddfd94b-d9bl5",
+      "container": "eventing-webhook",
+      "specified_image": "gcr.io/knative-releases/knative.dev/eventing/cmd/webhook@sha256:3f6dfc52cfaf0b5a8e0c098f83f60eb237d3b8bfbbd4d0faea7c08fad98a1215",
+      "resolved_image_id": "gcr.io/knative-releases/knative.dev/eventing/cmd/webhook@sha256:3f6dfc52cfaf0b5a8e0c098f83f60eb237d3b8bfbbd4d0faea7c08fad98a1215",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "knative-eventing",
+      "pod": "imc-controller-5c99f56749-w56tw",
+      "container": "controller",
+      "specified_image": "gcr.io/knative-releases/knative.dev/eventing/cmd/in_memory/channel_controller@sha256:4cf6f399bc42a3a36676d62f3a684a07a88948a6de4a1b7a377c44116696707b",
+      "resolved_image_id": "gcr.io/knative-releases/knative.dev/eventing/cmd/in_memory/channel_controller@sha256:4cf6f399bc42a3a36676d62f3a684a07a88948a6de4a1b7a377c44116696707b",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "knative-eventing",
+      "pod": "imc-dispatcher-6b8ff5ff89-mdjr8",
+      "container": "dispatcher",
+      "specified_image": "gcr.io/knative-releases/knative.dev/eventing/cmd/in_memory/channel_dispatcher@sha256:950eb883f04cd6f0329757cb200c180d0f1bbebc436c6eb9135138be633b3ae5",
+      "resolved_image_id": "gcr.io/knative-releases/knative.dev/eventing/cmd/in_memory/channel_dispatcher@sha256:950eb883f04cd6f0329757cb200c180d0f1bbebc436c6eb9135138be633b3ae5",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "knative-eventing",
+      "pod": "job-sink-659bd4884c-mfkjs",
+      "container": "job-sink",
+      "specified_image": "gcr.io/knative-releases/knative.dev/eventing/cmd/jobsink@sha256:bb9777c85adbf4238e60f9e99f236cc9224b92baaa68a115867e88d086eede1f",
+      "resolved_image_id": "gcr.io/knative-releases/knative.dev/eventing/cmd/jobsink@sha256:bb9777c85adbf4238e60f9e99f236cc9224b92baaa68a115867e88d086eede1f",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "knative-eventing",
+      "pod": "mt-broker-controller-79dc4779b9-llb9p",
+      "container": "mt-broker-controller",
+      "specified_image": "gcr.io/knative-releases/knative.dev/eventing/cmd/mtchannel_broker@sha256:e600b78ee63225b3ab905fc3daf1f73772e8756b26ca5ace26fbaf4d81d3f8e5",
+      "resolved_image_id": "gcr.io/knative-releases/knative.dev/eventing/cmd/mtchannel_broker@sha256:e600b78ee63225b3ab905fc3daf1f73772e8756b26ca5ace26fbaf4d81d3f8e5",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "knative-eventing",
+      "pod": "mt-broker-filter-9c94b6d4-8hf64",
+      "container": "filter",
+      "specified_image": "gcr.io/knative-releases/knative.dev/eventing/cmd/broker/filter@sha256:d7bb470ad790a9460c9a6b526d73a9b87a16ab9b94094745bc59a97507f0f466",
+      "resolved_image_id": "gcr.io/knative-releases/knative.dev/eventing/cmd/broker/filter@sha256:d7bb470ad790a9460c9a6b526d73a9b87a16ab9b94094745bc59a97507f0f466",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "knative-eventing",
+      "pod": "mt-broker-ingress-6777fb9875-55fc2",
+      "container": "ingress",
+      "specified_image": "gcr.io/knative-releases/knative.dev/eventing/cmd/broker/ingress@sha256:d5bfc081eb9dccb47eb15f9971f0b3d8a24d0224573315a46d4afd87074b84ab",
+      "resolved_image_id": "gcr.io/knative-releases/knative.dev/eventing/cmd/broker/ingress@sha256:d5bfc081eb9dccb47eb15f9971f0b3d8a24d0224573315a46d4afd87074b84ab",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "knative-eventing",
+      "pod": "request-reply-0",
+      "container": "request-reply",
+      "specified_image": "gcr.io/knative-releases/knative.dev/eventing/cmd/requestreply@sha256:0e9e6d121e9bcd57b01beb33124bb5387b70d4820caebe326264db92db1e1336",
+      "resolved_image_id": "gcr.io/knative-releases/knative.dev/eventing/cmd/requestreply@sha256:0e9e6d121e9bcd57b01beb33124bb5387b70d4820caebe326264db92db1e1336",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "kserve",
+      "pod": "kserve-controller-manager-7449cdc7f5-sqr8s",
+      "container": "kube-rbac-proxy",
+      "specified_image": "quay.io/brancz/kube-rbac-proxy@sha256:62eeb8a0aaa13a8d886de07e5805940cec079ffbaf1d74483e26ad4a84952dce",
+      "resolved_image_id": "quay.io/brancz/kube-rbac-proxy@sha256:62eeb8a0aaa13a8d886de07e5805940cec079ffbaf1d74483e26ad4a84952dce",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "namespace": "kserve",
+      "pod": "kserve-controller-manager-7449cdc7f5-sqr8s",
+      "container": "manager",
+      "specified_image": "kserve/kserve-controller@sha256:878cb1a071a378b25da91c2d74c03d88e288dbbcdaf7cb87c776dcc849fcdf5f",
+      "resolved_image_id": "docker.io/kserve/kserve-controller@sha256:878cb1a071a378b25da91c2d74c03d88e288dbbcdaf7cb87c776dcc849fcdf5f",
+      "ready": true,
+      "restarts": 0
+    }
+  ]
+}
