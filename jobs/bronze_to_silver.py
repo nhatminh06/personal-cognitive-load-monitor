@@ -165,7 +165,32 @@ def validate_behavioral_event(value: dict) -> dict:
     return value
 
 
+def cloud_spark_inputs() -> dict[str, str] | None:
+    mode = os.getenv("COGNIFLOW_SPARK_K8S", "false")
+    if mode == "false":
+        return None
+    if mode != "true":
+        raise ValueError("invalid Spark deployment mode")
+    endpoint = os.getenv("MINIO_ENDPOINT", "")
+    master = os.getenv("SPARK_MASTER", "")
+    ca = os.getenv("AWS_CA_BUNDLE", "")
+    if not endpoint.startswith("https://") or not master.startswith("k8s://"):
+        raise ValueError("Kubernetes Spark requires HTTPS object storage and a Kubernetes master")
+    if not ca or not Path(ca).is_file():
+        raise ValueError("Kubernetes Spark requires a mounted object-storage CA")
+    if not os.getenv("AWS_ACCESS_KEY_ID") or not os.getenv("AWS_SECRET_ACCESS_KEY"):
+        raise ValueError("Kubernetes Spark requires object-storage credentials")
+    return {"endpoint": endpoint, "master": master}
+
+
 def s3_client():
+    cloud = cloud_spark_inputs()
+    if cloud:
+        return boto3.client(
+            "s3", endpoint_url=cloud["endpoint"], region_name="us-east-1",
+            config=Config(s3={"addressing_style": "path"}, connect_timeout=5, read_timeout=30,
+                          retries={"max_attempts": 2}),
+        )
     return boto3.client(
         "s3",
         endpoint_url=os.getenv("MINIO_ENDPOINT", "http://minio:9000"),
@@ -369,25 +394,36 @@ def add_features(frame: DataFrame) -> DataFrame:
 
 
 def spark_session() -> SparkSession:
-    access = os.environ["MINIO_ROOT_USER"]
-    secret = os.environ["MINIO_ROOT_PASSWORD"]
+    cloud = cloud_spark_inputs()
+    endpoint = cloud["endpoint"] if cloud else os.getenv("MINIO_ENDPOINT", "http://minio:9000")
     builder = (
         SparkSession.builder.appName("cogniflow-bronze-to-silver")
-        .master("local[1]")
+        .master(cloud["master"] if cloud else "local[1]")
         .config("spark.driver.memory", "1g")
         .config("spark.databricks.delta.snapshotPartitions", "1")
         .config("spark.sql.shuffle.partitions", "1")
         .config("spark.sql.parquet.compression.codec", "uncompressed")
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
         .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
-        .config("spark.hadoop.fs.s3a.endpoint", os.getenv("MINIO_ENDPOINT", "http://minio:9000"))
-        .config("spark.hadoop.fs.s3a.access.key", access)
-        .config("spark.hadoop.fs.s3a.secret.key", secret)
+        .config("spark.hadoop.fs.s3a.endpoint", endpoint)
         .config("spark.hadoop.fs.s3a.path.style.access", "true")
-        .config("spark.hadoop.fs.s3a.connection.ssl.enabled", "false")
+        .config("spark.hadoop.fs.s3a.connection.ssl.enabled", "true" if cloud else "false")
         .config("spark.hadoop.fs.s3a.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem")
         .config("spark.sql.session.timeZone", "UTC")
     )
+    if cloud:
+        builder = (builder
+            .config("spark.hadoop.fs.s3a.aws.credentials.provider",
+                    "com.amazonaws.auth.EnvironmentVariableCredentialsProvider")
+            .config("spark.executor.instances", "1")
+            .config("spark.executor.cores", "1")
+            .config("spark.executor.memory", "1g")
+            .config("spark.kubernetes.driver.limit.cores", "1")
+            .config("spark.kubernetes.executor.limit.cores", "1"))
+    else:
+        builder = (builder
+            .config("spark.hadoop.fs.s3a.access.key", os.environ["MINIO_ROOT_USER"])
+            .config("spark.hadoop.fs.s3a.secret.key", os.environ["MINIO_ROOT_PASSWORD"]))
     return builder.getOrCreate()
 
 
