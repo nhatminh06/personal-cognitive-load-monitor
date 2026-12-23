@@ -121,11 +121,11 @@ split identities, feature schema, DVC and Git identities, code hashes, dependenc
 versions, and evaluation artifacts. It does not register, approve, or promote a
 model.
 
-**Persistent vs. ephemeral MLflow**: CI (`.github/workflows/ci-cd.yaml`, `build`
-job) starts a **self-contained MLflow tracking server for the duration of that
+**Persistent vs. ephemeral MLflow**: The frozen CI `build` job is disabled. When
+it ran, it started a **self-contained MLflow tracking server for the duration of that
 job only** (SQLite backend, local artifact root under the runner's temp dir),
-trains against it, logs isolated engineering candidates, and uses the directly
-selected joblib for the non-production image build. It does not read or mutate
+trained against it, logged isolated engineering candidates, and used the directly
+selected joblib for the non-production image build. It did not read or mutate
 the production registry.
 No specific retained hosted run was revalidated for this documentation change.
 The workflow does **not** provide durable cross-run experiment history: each run's

@@ -124,7 +124,8 @@ jobs:
     name: Build and push Docker image
     needs: [test, secret-scan]
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # Frozen project: keep the historical build definition, disable image publication.
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && false
     permissions:
       contents: read
       packages: write # Publishes the verified image to this repository's GHCR namespace.
