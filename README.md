@@ -1,5 +1,10 @@
 # CogniFlow
 
+**Project status: FROZEN — infrastructure prototype.** Active development and
+qualification have stopped. The Cloudflare V0.1 focus-session application is
+the deployed demonstration; the broader data and MLOps platform is a local
+prototype. GCP deployment and production model approval were not completed.
+
 [![CI](https://github.com/nhatminh06/personal-cognitive-load-monitor/actions/workflows/ci-cd.yaml/badge.svg)](https://github.com/nhatminh06/personal-cognitive-load-monitor/actions/workflows/ci-cd.yaml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -73,6 +78,9 @@ curl --fail --silent --show-error \
 ```
 
 ## Verify
+
+The latest local regression run on 2026-12-23 passed 751 tests with one skip
+and 87% coverage. It does not establish cloud or production qualification.
 
 ```bash
 uv lock --check --offline
