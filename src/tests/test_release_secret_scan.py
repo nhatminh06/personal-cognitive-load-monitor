@@ -49,6 +49,18 @@ class SecretScanTests(unittest.TestCase):
                     verify([report])
                 path.unlink()
 
+    def test_spark_public_fingerprint_exclusion_is_exact(self) -> None:
+        path = self.root / "docs/readiness/module2-s22-spark-dbt-qualification-2026-12-22.md"
+        path.parent.mkdir(parents=True)
+        fingerprint = "9442A2610B63B3F61860285F43F1222E5362CCF5"
+        line = f"3.5.10 Hadoop 3 source archive and embeds `GPG_KEY={fingerprint}`.\n"
+        path.write_text(line)
+        self.assertEqual(self.scan()[0], 0)
+        path.write_text(line + 'token = "' + self.fake_token() + '"\n')
+        self.assertEqual(self.scan()[0], 1)
+        path.write_text(line.replace(fingerprint, "A035C8C19219BA821ECEA86B64E628F8D684696D"))
+        self.assertEqual(self.scan()[0], 1)
+
     def test_public_advisory_url_is_allowed(self) -> None:
         path = self.root / "docs/track-b/phase-0a1/captures/calico-node-scan.json"
         path.parent.mkdir(parents=True)
