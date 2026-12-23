@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cogniflow-kafka-channel
+  namespace: knative-eventing
+  labels:
+    app.kubernetes.io/part-of: cogniflow
+    app.kubernetes.io/component: durable-eventing-channel
+data:
+  channel-template-spec: |
+    apiVersion: messaging.knative.dev/v1
+    kind: KafkaChannel
+    spec:
+      numPartitions: 3
+      replicationFactor: 3
+      retentionDuration: PT168H

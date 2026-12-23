@@ -1,0 +1,15 @@
+{
+  "scope": "fresh verification of retained synthetic candidate; registry copied, artifacts read only",
+  "model_name": "cogniflow-isolated-lifecycle-benchmark",
+  "version": "1",
+  "run_id": "9dd7689f7e494fd4a3fb42e3b845fd58",
+  "source": "models:/m-ad71f54839fb484f82e378124461bc49",
+  "run_artifact_uri": "file:///home/pnmynh/cogniflow-v1-integration/build/module1-local-lifecycle-isolated-20261222/run1/artifacts/9dd7689f7e494fd4a3fb42e3b845fd58/artifacts",
+  "artifact_tree_sha256": "6ee14eee78cf901ae848c92c1cf2e8914c788c448e6e028313e4f7acb1f635ac",
+  "model_payload_sha256": "9c7c38643a2b992a7b6bfb9a174aabba6e7ee7e6d4e8a71637e1f64ad8aae3a1",
+  "dataset_sha256": "6679e9edb87451ee968e21c0aef5280226b2cf609554e048ec365378c3aca80f",
+  "approval_status": "candidate",
+  "packaging_rejection": "model version is not explicitly approved",
+  "original_registry_unchanged": true,
+  "approved_package_created": false
+}

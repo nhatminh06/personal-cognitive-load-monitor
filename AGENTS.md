@@ -28,3 +28,11 @@ SEC-022 permits only its recorded isolated local Spark scope, never GKE.
 - Use Trail of Bits security skills for targeted threat modeling or security-sensitive changes, not as a default repository audit.
 - Use Diagram Design only when a shareable, polished diagram is requested; use Mermaid for small engineering diagrams.
 - Before adding external skills/plugins, verify the canonical upstream, license, version or commit, required permissions, and whether an equivalent installation already exists. Keep installation workspace-local where possible.
+
+## Permanent Git workspace
+
+- The only permanent project working directory is `/home/pnmynh/Documents/personal-cognitive-load-monitor`.
+- Use `main` as the primary development branch after protected integration. Use normal Git branches for temporary development.
+- Do not create additional worktrees, clones or duplicate project checkouts without explicit permission.
+- Keep generated files in designated ignored directories; never add credentials, generated artifacts or large datasets to recovery commits.
+- Remove recovery copies only after their commits, archives and checksums have been verified.

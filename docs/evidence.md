@@ -33,3 +33,6 @@ candidate owner-review record are deliberately retained.
 - [S2.2 Spark scan and dbt remediation qualification](readiness/module2-s22-spark-dbt-qualification-2026-12-22.md).
 - [Bounded local synthetic serving benchmark](readiness/module1-serving-benchmark-2026-12-22.md).
 - [Minimal local ML lifecycle evidence](readiness/module1-local-lifecycle-2026-12-22.md).
+- [Bounded pre-GCP local integration: 44 Kubernetes runtime assertions, exact MLflow candidate boundary and deployment checks](readiness/pre-gcp-local-2026-12-23.md).
+- [Exact MLflow candidate owner-review decision packet](readiness/model-review-pending-2026-12-23.json): exact run/model/artifact/dataset bytes; pending owner decision; ineligible until the recorded training revision, independent split evidence and KFP provenance satisfy the existing gate.
+- [Committed local API image scan, SBOM, provenance and runtime smoke](readiness/api-image-local-2026-12-23.json): exact local OCI digest; 0 HIGH/CRITICAL under the strict Trivy gate; unpublished and owner authorization pending.

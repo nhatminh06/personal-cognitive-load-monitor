@@ -1,12 +1,17 @@
 from __future__ import annotations
 
-from pathlib import Path
+import base64
+import io
+import json
 import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 import yaml
 
 from scripts.render_production_knative import render
+from scripts.verify_knative_kafka_config import verify
 
 
 ROOT = Path(__file__).parents[2]
@@ -366,7 +371,61 @@ def test_production_eventing_render_requires_durable_transport() -> None:
     documents = [item for item in yaml.safe_load_all(output) if item]
     broker = next(item for item in documents if item["kind"] == "Broker")
     assert broker["spec"]["config"]["name"] == "cogniflow-kafka-channel"
+    channel_config = yaml.safe_load(
+        (ROOT / "deploy/knative/kafka-channel-template.yaml").read_text()
+    )
+    channel = yaml.safe_load(channel_config["data"]["channel-template-spec"])
+    assert channel["kind"] == "KafkaChannel"
+    assert channel["spec"] == {
+        "numPartitions": 3,
+        "replicationFactor": 3,
+        "retentionDuration": "PT168H",
+    }
     assert all(":dev" not in item for item in output.splitlines())
+
+
+def test_release_workflow_binds_source_revision_and_keeps_strict_vulnerability_gate() -> None:
+    release = (ROOT / ".github/workflows/release.yaml").read_text()
+    build_block = release[release.index("docker buildx build"):release.index("printf '%s\\n'")]
+    assert '--build-arg COGNIFLOW_CODE_REVISION="$GITHUB_SHA"' in build_block
+    assert "--ignore-unfixed" not in build_block
+
+
+def test_knative_kafka_config_requires_sasl_tls_and_exact_secret_identity(tmp_path, monkeypatch) -> None:
+    config = {
+        "data": {
+            "bootstrap.servers": "broker-a.example:9093,broker-b.example:9093",
+            "auth.secret.ref.name": "cogniflow-kafka-auth",
+            "auth.secret.ref.namespace": "knative-eventing",
+        }
+    }
+    secret = {
+        "metadata": {"name": "cogniflow-kafka-auth", "namespace": "knative-eventing"},
+        "data": {
+            key: base64.b64encode(value.encode()).decode()
+            for key, value in {
+                "protocol": "SASL_SSL", "user": "review-user", "password": "review-password"
+            }.items()
+        },
+    }
+    config_path = tmp_path / "config.json"
+    secret_path = tmp_path / "secret.json"
+    config_path.write_text(json.dumps(config))
+    secret_path.write_text(json.dumps(secret))
+    assert verify(config_path, secret_path) == ("knative-eventing", "cogniflow-kafka-auth")
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(secret)))
+    assert verify(config_path, None) == ("knative-eventing", "cogniflow-kafka-auth")
+    secret["data"]["protocol"] = base64.b64encode(b"PLAINTEXT").decode()
+    secret_path.write_text(json.dumps(secret))
+    with pytest.raises(ValueError, match="SASL_SSL"):
+        verify(config_path, secret_path)
+
+
+def test_knative_deployment_streams_secret_without_persisting_it() -> None:
+    workflow = (ROOT / ".github/workflows/deploy-knative.yaml").read_text()
+    assert "kubectl get secret \"$secret_name\" -n \"$secret_namespace\" -o json |" in workflow
+    assert "--config \"$kafka_config\" --secret -" in workflow
+    assert "kafka-auth-secret.json" not in workflow
 
 
 def test_cloud_guardrails_and_two_node_budget_are_enforceable() -> None:

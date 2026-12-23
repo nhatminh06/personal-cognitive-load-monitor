@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "source_commit": "40a999958436e06b040d12afd3bd3d8a44bb302a",
+  "image": {
+    "name": "cogniflow-api",
+    "local_reference": "cogniflow-api:review-40a999958436",
+    "oci_index_digest": "sha256:908de197e1151ca2bf48e7f343efb5e38bb8c0da25de7228b80ecc6f307971cb",
+    "revision_label": "40a999958436e06b040d12afd3bd3d8a44bb302a",
+    "platform": "linux/amd64",
+    "published": false
+  },
+  "security_scan": {
+    "tool": "Trivy 0.77.0",
+    "database_updated_at": "2026-12-22T19:13:42Z",
+    "severity_gate": [
+      "HIGH",
+      "CRITICAL"
+    ],
+    "ignore_unfixed": false,
+    "finding_count": 0,
+    "report_sha256": "8e1a317aea789a32d2f99b765d03c2885502dd22ec5d570497cccebbb77c2fe5"
+  },
+  "sbom": {
+    "format": "CycloneDX",
+    "component_count": 149,
+    "sha256": "d4e497fab7b6d7df42d34ca5ce8872ebf6945887e2b890501d30a3c19835a212",
+    "buildkit_generator": "docker/buildkit-syft-scanner@sha256:a190379321cf51fba8c284a1834555b55e7bf58d577d574db23370461defc430"
+  },
+  "provenance": {
+    "format": "SLSA provenance v1",
+    "sha256": "aa44781b1ea5797eb2c9548b3b89f7d51a644d287f05447c60ad69a8b68c947a",
+    "build_record_sha256": "18da510cbf33288e8724375de648d39365c38cab3b6519a54b388d036c606c13",
+    "revision_argument": "40a999958436e06b040d12afd3bd3d8a44bb302a",
+    "base_image_digest": "sha256:0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc"
+  },
+  "runtime_smoke": {
+    "health_http": 200,
+    "production_readiness_http": 503,
+    "readiness_reason": "candidate is not approved",
+    "mlflow_distribution_present": false,
+    "disposable_container_removed": true
+  },
+  "publication_decision": "PENDING_OWNER_AUTHORIZATION",
+  "limits": [
+    "API image only; KServe, event-consumer and anomaly-detector images were not rebuilt in this run",
+    "local scan and SBOM do not authorize registry publication",
+    "production Eventing runtime still requires owner Kafka bootstrap and SASL_SSL Secret inputs"
+  ]
+}

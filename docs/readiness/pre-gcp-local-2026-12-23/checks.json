@@ -1,0 +1,316 @@
+[
+  {
+    "check": "KServe liveness",
+    "actual": 200,
+    "expected": 200,
+    "passed": true,
+    "time": "2026-12-23T07:48:37.748468+00:00"
+  },
+  {
+    "check": "KServe model readiness",
+    "actual": 200,
+    "expected": 200,
+    "passed": true,
+    "time": "2026-12-23T07:48:37.749978+00:00"
+  },
+  {
+    "check": "KServe loaded exact package bytes",
+    "actual": "1256f0e2e2da3f32d3fc364f3d0b0d8c4e00418a4b6d75ecb8353c13d29e0b61",
+    "expected": "1256f0e2e2da3f32d3fc364f3d0b0d8c4e00418a4b6d75ecb8353c13d29e0b61",
+    "passed": true,
+    "time": "2026-12-23T07:48:37.751178+00:00"
+  },
+  {
+    "check": "KServe fixture remains unapproved",
+    "actual": "engineering_fixture",
+    "expected": "engineering_fixture",
+    "passed": true,
+    "time": "2026-12-23T07:48:37.751299+00:00"
+  },
+  {
+    "check": "api /health",
+    "actual": 200,
+    "expected": 200,
+    "passed": true,
+    "time": "2026-12-23T07:48:38.762362+00:00"
+  },
+  {
+    "check": "api /ready",
+    "actual": 200,
+    "expected": 200,
+    "passed": true,
+    "time": "2026-12-23T07:48:38.773825+00:00"
+  },
+  {
+    "check": "missing authentication",
+    "actual": 401,
+    "expected": 401,
+    "passed": true,
+    "time": "2026-12-23T07:48:38.776394+00:00"
+  },
+  {
+    "check": "wrong authentication",
+    "actual": 401,
+    "expected": 401,
+    "passed": true,
+    "time": "2026-12-23T07:48:38.777903+00:00"
+  },
+  {
+    "check": "authenticated engineering inference",
+    "actual": 200,
+    "expected": 200,
+    "passed": true,
+    "time": "2026-12-23T07:48:38.843169+00:00"
+  },
+  {
+    "check": "actual inference backend",
+    "actual": "kserve",
+    "expected": "kserve",
+    "passed": true,
+    "time": "2026-12-23T07:48:38.843379+00:00"
+  },
+  {
+    "check": "invalid input",
+    "actual": 422,
+    "expected": 422,
+    "passed": true,
+    "time": "2026-12-23T07:48:38.845091+00:00"
+  },
+  {
+    "check": "dependency outage readiness",
+    "actual": 503,
+    "expected": [
+      503,
+      504
+    ],
+    "passed": true,
+    "time": "2026-12-23T07:48:41.108825+00:00"
+  },
+  {
+    "check": "dependency outage inference",
+    "actual": 503,
+    "expected": [
+      503,
+      504
+    ],
+    "passed": true,
+    "time": "2026-12-23T07:48:41.116969+00:00"
+  },
+  {
+    "check": "dependency outage liveness",
+    "actual": 200,
+    "expected": 200,
+    "passed": true,
+    "time": "2026-12-23T07:48:41.118295+00:00"
+  },
+  {
+    "check": "dependency recovery inference",
+    "actual": 200,
+    "expected": 200,
+    "passed": true,
+    "time": "2026-12-23T07:48:56.225396+00:00"
+  },
+  {
+    "check": "production rejects engineering readiness",
+    "actual": 503,
+    "expected": 503,
+    "passed": true,
+    "time": "2026-12-23T07:49:09.911388+00:00"
+  },
+  {
+    "check": "production rejects engineering inference",
+    "actual": 503,
+    "expected": 503,
+    "passed": true,
+    "time": "2026-12-23T07:49:09.923020+00:00"
+  },
+  {
+    "check": "controller-reconciled InferenceService Ready",
+    "actual": "True",
+    "expected": "True",
+    "passed": true,
+    "time": "2026-12-23T07:49:29.389857+00:00"
+  },
+  {
+    "check": "InferenceService API readiness",
+    "actual": 200,
+    "expected": 200,
+    "passed": true,
+    "time": "2026-12-23T07:49:37.535049+00:00"
+  },
+  {
+    "check": "InferenceService missing authentication",
+    "actual": 401,
+    "expected": 401,
+    "passed": true,
+    "time": "2026-12-23T07:49:37.537168+00:00"
+  },
+  {
+    "check": "authenticated API to InferenceService",
+    "actual": 200,
+    "expected": 200,
+    "passed": true,
+    "time": "2026-12-23T07:49:37.588785+00:00"
+  },
+  {
+    "check": "InferenceService response has no fallback",
+    "actual": false,
+    "expected": false,
+    "passed": true,
+    "time": "2026-12-23T07:49:37.589096+00:00"
+  },
+  {
+    "check": "broker accepts 4c4d251c-7d1c-41c6-868e-eb140bcd0419",
+    "actual": 202,
+    "expected": 202,
+    "passed": true,
+    "time": "2026-12-23T07:49:38.730794+00:00"
+  },
+  {
+    "check": "broker accepts 93f0c1d2-5903-4903-8d46-310f8c57f918",
+    "actual": 202,
+    "expected": 202,
+    "passed": true,
+    "time": "2026-12-23T07:49:38.767380+00:00"
+  },
+  {
+    "check": "broker accepts f9cee123-1f15-4bd1-84bb-1f8333046fea",
+    "actual": 202,
+    "expected": 202,
+    "passed": true,
+    "time": "2026-12-23T07:49:38.797581+00:00"
+  },
+  {
+    "check": "broker accepts 75e92ab6-8d38-482a-b887-a1f97ba9e650",
+    "actual": 202,
+    "expected": 202,
+    "passed": true,
+    "time": "2026-12-23T07:49:38.826100+00:00"
+  },
+  {
+    "check": "broker accepts 4c4d251c-7d1c-41c6-868e-eb140bcd0419",
+    "actual": 202,
+    "expected": 202,
+    "passed": true,
+    "time": "2026-12-23T07:49:39.364979+00:00"
+  },
+  {
+    "check": "duplicate durable consumer count",
+    "actual": 4,
+    "expected": 4,
+    "passed": true,
+    "time": "2026-12-23T07:49:39.872163+00:00"
+  },
+  {
+    "check": "duplicate alert count",
+    "actual": 1,
+    "expected": 1,
+    "passed": true,
+    "time": "2026-12-23T07:49:40.108327+00:00"
+  },
+  {
+    "check": "consumer PVC restart persistence",
+    "actual": 4,
+    "expected": 4,
+    "passed": true,
+    "time": "2026-12-23T07:49:53.592157+00:00"
+  },
+  {
+    "check": "alert PVC restart persistence",
+    "actual": 1,
+    "expected": 1,
+    "passed": true,
+    "time": "2026-12-23T07:49:53.824903+00:00"
+  },
+  {
+    "check": "broker accepts 6024099e-0001-43f3-9c27-a2d9efd156ce",
+    "actual": 202,
+    "expected": 202,
+    "passed": true,
+    "time": "2026-12-23T07:49:55.816132+00:00"
+  },
+  {
+    "check": "broker accepts fb4a0b25-6452-41ad-9e99-8da8498d3943",
+    "actual": 202,
+    "expected": 202,
+    "passed": true,
+    "time": "2026-12-23T07:49:55.834263+00:00"
+  },
+  {
+    "check": "broker accepts c5e53c55-0f94-4cd0-8b93-f2872fded81d",
+    "actual": 202,
+    "expected": 202,
+    "passed": true,
+    "time": "2026-12-23T07:49:55.852089+00:00"
+  },
+  {
+    "check": "broker accepts bb11fba1-9acb-4b91-a0d1-5bd6b85fd1fc",
+    "actual": 202,
+    "expected": 202,
+    "passed": true,
+    "time": "2026-12-23T07:49:55.870302+00:00"
+  },
+  {
+    "check": "sink outage retains outbox",
+    "actual": 1,
+    "expected": 1,
+    "passed": true,
+    "time": "2026-12-23T07:49:56.184437+00:00"
+  },
+  {
+    "check": "outbox recovers without new traffic",
+    "actual": 2,
+    "expected": 2,
+    "passed": true,
+    "time": "2026-12-23T07:50:12.640301+00:00"
+  },
+  {
+    "check": "broker accepts 90dff178-1ad8-4074-8ca1-72540d5a1fde",
+    "actual": 202,
+    "expected": 202,
+    "passed": true,
+    "time": "2026-12-23T07:50:32.507805+00:00"
+  },
+  {
+    "check": "initial delivery plus three retries",
+    "actual": 4,
+    "expected": 4,
+    "passed": true,
+    "time": "2026-12-23T07:50:32.866050+00:00"
+  },
+  {
+    "check": "failed event not acknowledged to store",
+    "actual": 8,
+    "expected": 8,
+    "passed": true,
+    "time": "2026-12-23T07:50:33.014721+00:00"
+  },
+  {
+    "check": "broker accepts 90dff178-1ad8-4074-8ca1-72540d5a1fde",
+    "actual": 202,
+    "expected": 202,
+    "passed": true,
+    "time": "2026-12-23T07:50:45.547984+00:00"
+  },
+  {
+    "check": "dead-letter event replay after recovery",
+    "actual": 9,
+    "expected": 9,
+    "passed": true,
+    "time": "2026-12-23T07:50:45.762478+00:00"
+  },
+  {
+    "check": "broker accepts 90dff178-1ad8-4074-8ca1-72540d5a1fde",
+    "actual": 202,
+    "expected": 202,
+    "passed": true,
+    "time": "2026-12-23T07:50:46.071144+00:00"
+  },
+  {
+    "check": "replayed event is deduplicated",
+    "actual": 9,
+    "expected": 9,
+    "passed": true,
+    "time": "2026-12-23T07:50:46.453633+00:00"
+  }
+]

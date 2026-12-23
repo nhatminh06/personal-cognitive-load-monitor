@@ -181,3 +181,6 @@ frontend/focus-dashboard/dist/
 *.code-workspace
 .AppleDouble
 Desktop.ini
+
+# Local skill installs and Wrangler-generated state
+/.wrangler/
