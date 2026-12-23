@@ -58,6 +58,8 @@ spec:
                 jobmanager.rpc.address: localhost
                 parallelism.default: 1
                 taskmanager.numberOfTaskSlots: 1
+                jobmanager.memory.process.size: 768m
+                taskmanager.memory.process.size: 768m
                 state.checkpoints.dir: file:///opt/flink/checkpoints
                 state.checkpoints.num-retained: 2
           resources:

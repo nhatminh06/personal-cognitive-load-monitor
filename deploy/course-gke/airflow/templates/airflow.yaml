@@ -1,6 +1,6 @@
 {{- if .Values.enabled }}
 {{- if or (not (regexMatch "^sha256:[a-f0-9]{64}$" .Values.image.digest)) (eq .Values.image.digest (printf "sha256:%064d" 0)) }}{{ fail "qualified Airflow image digest required" }}{{ end }}
-{{- range list .Values.image.repository .Values.existing.metadataSecret .Values.existing.runtimeSecret .Values.existing.dagConfigMap }}{{ if not . }}{{ fail "Airflow image, metadata/runtime Secrets and DAG ConfigMap required" }}{{ end }}{{ end }}
+{{- range list .Values.image.repository .Values.existing.metadataSecret .Values.existing.metadataCaSecret .Values.existing.runtimeSecret .Values.existing.dagConfigMap }}{{ if not . }}{{ fail "Airflow image, metadata/CA/runtime Secrets and DAG ConfigMap required" }}{{ end }}{{ end }}
 apiVersion: v1
 kind: ServiceAccount
 metadata: {name: course-airflow}
@@ -33,6 +33,8 @@ spec:
           args: [db, check]
           envFrom:
             - secretRef: {name: {{ .Values.existing.metadataSecret | quote }}}
+          volumeMounts:
+            - {name: postgres-ca, mountPath: /run/postgres, readOnly: true}
           resources:
             requests: {cpu: 100m, memory: 128Mi}
             limits: {cpu: 500m, memory: 384Mi}
@@ -55,8 +57,10 @@ spec:
           volumeMounts:
             - {name: dags, mountPath: /opt/airflow-home/dags, readOnly: true}
             - {name: logs, mountPath: /opt/airflow-home/logs}
+            - {name: postgres-ca, mountPath: /run/postgres, readOnly: true}
         {{- end }}
       volumes:
+        - {name: postgres-ca, secret: {secretName: {{ .Values.existing.metadataCaSecret | quote }}, defaultMode: 0440}}
         - {name: dags, configMap: {name: {{ .Values.existing.dagConfigMap | quote }}}}
         - {name: logs, persistentVolumeClaim: {claimName: course-airflow-logs}}
 ---

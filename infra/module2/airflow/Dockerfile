@@ -8,6 +8,7 @@ RUN sed -i 's/^dnspython==2.9.1$/dnspython==2.9.2/' /constraints.txt \
     && /opt/airflow/bin/pip install --no-cache-dir \
         --constraint /constraints.txt \
         apache-airflow==3.4.0 \
+        'psycopg[binary]==3.3.6' \
         dnspython==2.9.2 \
     && /opt/airflow/bin/pip check \
     && /opt/airflow/bin/python -m pip uninstall -y pip setuptools wheel uv
