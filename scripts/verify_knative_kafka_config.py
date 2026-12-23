@@ -7,11 +7,12 @@ import base64
 import json
 import re
 from pathlib import Path
+import sys
 
 
-def verify(config_path: Path, secret_path: Path) -> tuple[str, str]:
+def verify(config_path: Path, secret_path: Path | None) -> tuple[str, str]:
     config = json.loads(config_path.read_text())
-    secret = json.loads(secret_path.read_text())
+    secret = json.load(sys.stdin) if secret_path is None else json.loads(secret_path.read_text())
     data = config.get("data", {})
     bootstrap = data.get("bootstrap.servers", "").strip()
     secret_name = data.get("auth.secret.ref.name", "").strip()
@@ -43,7 +44,7 @@ def main() -> None:
     parser.add_argument("--secret", type=Path, required=True)
     args = parser.parse_args()
     try:
-        namespace, name = verify(args.config, args.secret)
+        namespace, name = verify(args.config, None if str(args.secret) == "-" else args.secret)
     except (OSError, ValueError, json.JSONDecodeError) as error:
         raise SystemExit(str(error)) from error
     print(f"Knative Kafka auth verified: {namespace}/{name}; bootstrap endpoints not emitted")

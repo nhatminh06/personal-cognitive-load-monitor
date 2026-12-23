@@ -115,7 +115,8 @@ def prepare(root: Path, output: Path, *, model_name: str, version: str,
         "evaluation": {k: report[k] for k in ("selected_model", "selection_policy", "validation", "test", "sample_counts")},
         "limits": ["synthetic proxy labels do not measure real cognitive load", "not an approved serving or release package",
                    "DEFER_KFP and model approval controls remain unchanged"],
-        "source_evidence": [{"path": str(p), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+        "source_evidence": [{"path": p.relative_to(root).as_posix(),
+                             "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
                             for p in (dataset_path, report_path, artifact / "MLmodel", model)],
         "registry_sha256_before": original_hash,
     }

@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import base64
+import io
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -389,7 +391,7 @@ def test_release_workflow_binds_source_revision_and_keeps_strict_vulnerability_g
     assert "--ignore-unfixed" not in build_block
 
 
-def test_knative_kafka_config_requires_sasl_tls_and_exact_secret_identity(tmp_path) -> None:
+def test_knative_kafka_config_requires_sasl_tls_and_exact_secret_identity(tmp_path, monkeypatch) -> None:
     config = {
         "data": {
             "bootstrap.servers": "broker-a.example:9093,broker-b.example:9093",
@@ -411,10 +413,19 @@ def test_knative_kafka_config_requires_sasl_tls_and_exact_secret_identity(tmp_pa
     config_path.write_text(json.dumps(config))
     secret_path.write_text(json.dumps(secret))
     assert verify(config_path, secret_path) == ("knative-eventing", "cogniflow-kafka-auth")
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(secret)))
+    assert verify(config_path, None) == ("knative-eventing", "cogniflow-kafka-auth")
     secret["data"]["protocol"] = base64.b64encode(b"PLAINTEXT").decode()
     secret_path.write_text(json.dumps(secret))
     with pytest.raises(ValueError, match="SASL_SSL"):
         verify(config_path, secret_path)
+
+
+def test_knative_deployment_streams_secret_without_persisting_it() -> None:
+    workflow = (ROOT / ".github/workflows/deploy-knative.yaml").read_text()
+    assert "kubectl get secret \"$secret_name\" -n \"$secret_namespace\" -o json |" in workflow
+    assert "--config \"$kafka_config\" --secret -" in workflow
+    assert "kafka-auth-secret.json" not in workflow
 
 
 def test_cloud_guardrails_and_two_node_budget_are_enforceable() -> None:

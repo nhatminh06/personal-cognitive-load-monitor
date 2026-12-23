@@ -5,8 +5,11 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+import yaml
 
-from scripts.local_integration_acceptance import Acceptance, digest_image, validate_target
+from scripts.local_integration_acceptance import (
+    Acceptance, digest_image, disposable_manifests, validate_target,
+)
 
 
 def _config():
@@ -40,6 +43,18 @@ def test_digest_image_rejects_tag():
     with pytest.raises(argparse.ArgumentTypeError):
         digest_image("image:latest")
     assert digest_image("docker.io/library/image@sha256:" + "a" * 64)
+
+
+def test_disposable_eventing_uses_inmemory_while_production_uses_durable_kafka():
+    broker = next(
+        item for item in disposable_manifests(
+            Path("deploy/knative"), "consumer@sha256:" + "a" * 64,
+            "anomaly@sha256:" + "b" * 64,
+        ) if item["kind"] == "Broker"
+    )
+    production = yaml.safe_load(Path("deploy/knative/broker.yaml").read_text())
+    assert broker["spec"]["config"]["name"] == "config-br-default-channel"
+    assert production["spec"]["config"]["name"] == "cogniflow-kafka-channel"
 
 
 @pytest.mark.parametrize("status", [200, 503, 504])

@@ -46,6 +46,27 @@ def digest_image(value: str) -> str:
     return value
 
 
+def disposable_manifests(source: Path, consumer_image: str, anomaly_image: str) -> list[dict]:
+    images = {
+        "cogniflow-event-consumer:dev": consumer_image,
+        "cogniflow-anomaly-detector:dev": anomaly_image,
+    }
+    documents = []
+    for filename in ("consumer", "anomaly", "dead-letter", "broker", "trigger", "anomaly-trigger"):
+        for doc in yaml.safe_load_all((source / f"{filename}.yaml").read_text()):
+            if not doc:
+                continue
+            if doc["kind"] == "PersistentVolumeClaim":
+                doc["spec"]["storageClassName"] = "standard"
+            if doc["kind"] == "Broker":
+                doc["spec"]["config"]["name"] = "config-br-default-channel"
+            if doc["kind"] == "Deployment":
+                for container in doc["spec"]["template"]["spec"]["containers"]:
+                    container["image"] = images[container["image"]]
+            documents.append(doc)
+    return documents
+
+
 class Acceptance:
     def __init__(self, args):
         self.args = args
@@ -136,18 +157,7 @@ class Acceptance:
         if existing.strip():
             raise ValueError("test namespace already exists; use a fresh disposable cluster")
         self.apply([{"apiVersion": "v1", "kind": "Namespace", "metadata": {"name": NAMESPACE}}])
-        images = {"cogniflow-event-consumer:dev": args.consumer_image,
-                  "cogniflow-anomaly-detector:dev": args.anomaly_image}
-        documents = []
-        for filename in ("consumer", "anomaly", "dead-letter", "broker", "trigger", "anomaly-trigger"):
-            for doc in yaml.safe_load_all(Path(f"deploy/knative/{filename}.yaml").read_text()):
-                if doc["kind"] == "PersistentVolumeClaim":
-                    doc["spec"]["storageClassName"] = "standard"
-                if doc["kind"] == "Deployment":
-                    for container in doc["spec"]["template"]["spec"]["containers"]:
-                        container["image"] = images[container["image"]]
-                documents.append(doc)
-        self.apply(documents)
+        self.apply(disposable_manifests(Path("deploy/knative"), args.consumer_image, args.anomaly_image))
         manifest = json.loads(args.package_manifest.read_text())
         if manifest.get("approval_status") != "engineering_fixture":
             raise ValueError("this local runner accepts only the existing unapproved engineering fixture")

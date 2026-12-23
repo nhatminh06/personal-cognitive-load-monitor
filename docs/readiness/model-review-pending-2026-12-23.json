@@ -189,19 +189,19 @@
   ],
   "source_evidence": [
     {
-      "path": "/home/pnmynh/cogniflow-v1-integration/build/module1-local-lifecycle-isolated-20261222/run1/dataset-manifest.json",
+      "path": "dataset-manifest.json",
       "sha256": "35d4d8a3e8724a27dd9b31c048f11fc74563c31c43a69866d19275d5ddc0ab16"
     },
     {
-      "path": "/home/pnmynh/cogniflow-v1-integration/build/module1-local-lifecycle-isolated-20261222/run1/report.json",
+      "path": "report.json",
       "sha256": "b6e9923bf3107cfbec18dceb02fc89e835ed2e0d6592c89d8b5337769377caed"
     },
     {
-      "path": "/home/pnmynh/cogniflow-v1-integration/build/module1-local-lifecycle-isolated-20261222/run1/artifacts/models/m-ad71f54839fb484f82e378124461bc49/artifacts/MLmodel",
+      "path": "artifacts/models/m-ad71f54839fb484f82e378124461bc49/artifacts/MLmodel",
       "sha256": "29bfcf147a74564bacae8f2592ea8bdc7740ed264fde294f9c73e971a2e3f596"
     },
     {
-      "path": "/home/pnmynh/cogniflow-v1-integration/build/module1-local-lifecycle-isolated-20261222/run1/artifacts/models/m-ad71f54839fb484f82e378124461bc49/artifacts/model.skops",
+      "path": "artifacts/models/m-ad71f54839fb484f82e378124461bc49/artifacts/model.skops",
       "sha256": "9c7c38643a2b992a7b6bfb9a174aabba6e7ee7e6d4e8a71637e1f64ad8aae3a1"
     }
   ],

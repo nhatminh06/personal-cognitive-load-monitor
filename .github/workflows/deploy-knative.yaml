@@ -88,13 +88,12 @@ jobs:
           kubectl auth can-i create deployments.apps -n cogniflow-eventing | grep -qx yes
           kubectl get configmap kafka-channel-config -n knative-eventing >/dev/null
           kafka_config="${RUNNER_TEMP}/kafka-channel-config.json"
-          kafka_secret="${RUNNER_TEMP}/kafka-auth-secret.json"
           kubectl get configmap kafka-channel-config -n knative-eventing -o json > "$kafka_config"
           secret_name="$(jq -er '.data["auth.secret.ref.name"]' "$kafka_config")"
           secret_namespace="$(jq -r '.data["auth.secret.ref.namespace"] // "knative-eventing"' "$kafka_config")"
-          kubectl get secret "$secret_name" -n "$secret_namespace" -o json > "$kafka_secret"
-          uv run python scripts/verify_knative_kafka_config.py \
-            --config "$kafka_config" --secret "$kafka_secret"
+          kubectl get secret "$secret_name" -n "$secret_namespace" -o json | \
+            uv run python scripts/verify_knative_kafka_config.py \
+              --config "$kafka_config" --secret -
           kubectl get namespace cogniflow-eventing \
             -o jsonpath='{.metadata.labels.pod-security\.kubernetes\.io/enforce}' | grep -qx restricted
           uv run python scripts/render_production_knative.py \
